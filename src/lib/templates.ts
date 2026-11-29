@@ -44,6 +44,7 @@ export const PLAN_PRESETS: PlanPreset[] = [
       { name: 'Zottman Curl', muscleGroup: 'Bisep', equipment: 'Dumbbell' },
       { name: 'Hammer Curl', muscleGroup: 'Bisep', equipment: 'Dumbbell' },
       { name: 'Tricep Pushdown', muscleGroup: 'Trisep', equipment: 'Kabel' },
+      { name: 'Overhead Tricep Extension', muscleGroup: 'Trisep', equipment: 'Dumbbell' },
       { name: 'Pec Fly (Machine)', muscleGroup: 'Dada', equipment: 'Machine' },
     ],
   },
