@@ -6,6 +6,7 @@ import { isRehabSession } from '../lib/rehab'
 import { SBD_LIFTS, isSbdExercise } from '../lib/sbd'
 import { e1rm, e1rmStr, e1rmKg, E1RM_MAX_REPS } from '../lib/e1rm'
 import { secondaryFactorsFor } from '../lib/muscles'
+import { avgWeeklySetsPerMuscle, setTargetStatus, SET_TARGET_MIN, SET_TARGET_MAX } from '../lib/muscleSets'
 import { buildTrendWeeks, buildTrendMap, type TrendPoint } from '../lib/trend'
 import {
   formatPeriodForAI,
@@ -57,6 +58,8 @@ export default function Progress() {
   const [volPage, setVolPage] = useState(0)
   // true = volume otot termasuk kontribusi otot sekunder (mis. Bench Press → Trisep 0.5, Bahu 0.3)
   const [inclSecondary, setInclSecondary] = useState(true)
+  // Tab kartu Set per Otot: 'avg' = rata-rata 4 minggu vs target, 'week' = set minggu ini
+  const [muscleSetsTab, setMuscleSetsTab] = useState<'avg' | 'week'>('avg')
   const weeks = [3, 2, 1, 0].map((w) => {
     const k = w + volPage * 4
     const start = addDays(mondayOf(today), -k * 7)
@@ -87,38 +90,55 @@ export default function Progress() {
   const weekLabel = (start: string, end: string) =>
     start.slice(8, 10) + '/' + start.slice(5, 7) + '–' + end.slice(8, 10) + '/' + end.slice(5, 7)
 
-  // Volume per grup otot (mengikuti halaman pager volume)
+  // Volume (kg) per otot untuk satu rentang tanggal — dipakai tab Minggu Ini
+  // di kartu Set per Otot.
   const MUSCLE_TRACKED = ['Dada', 'Punggung', 'Kaki', 'Bahu', 'Bisep', 'Trisep', 'Forearm', 'Core']
-  const muscleVol = new Map<string, number>()
-  // Volume yang tak teratribusi ke otot terlacak (gerakan hilang dari Library /
-  // grup Cardio) — ditampilkan sebagai baris "(Lainnya)" supaya tidak hilang diam-diam.
-  let otherVol = 0
-  // Pecahan secondary (vol × faktor) — ditampilkan terpisah agar footer tetap
-  // sebanding dengan chart mingguan.
-  let secVolTotal = 0
-  for (const m of MUSCLE_TRACKED) muscleVol.set(m, 0)
-  for (const s of visibleSessions) {
-    if (s.endedAt === null) continue
-    if (!weeks.some((w) => s.date >= w.start && s.date <= w.end)) continue
-    for (const set of s.sets) {
-      const ex = exercises.find((e) => e.id === set.exerciseId)
-      if (!ex || !MUSCLE_TRACKED.includes(ex.muscleGroup)) {
-        otherVol += volumeOf([set])
-        continue
-      }
-      const vol = volumeOf([set])
-      muscleVol.set(ex.muscleGroup, (muscleVol.get(ex.muscleGroup) ?? 0) + vol)
-      if (inclSecondary) {
-        for (const f of secondaryFactorsFor(ex.name)) {
-          if (!MUSCLE_TRACKED.includes(f.group)) continue
-          muscleVol.set(f.group, (muscleVol.get(f.group) ?? 0) + vol * f.factor)
-          secVolTotal += vol * f.factor
+  const volByMuscle = (start: string, end: string) => {
+    const vol = new Map<string, number>()
+    // Volume yang tak teratribusi ke otot terlacak (gerakan hilang dari Library /
+    // grup Cardio) — ditampilkan sebagai baris "(Lainnya)" supaya tidak hilang diam-diam.
+    let other = 0
+    // Pecahan secondary (vol × faktor) — ditampilkan terpisah agar footer tetap
+    // sebanding dengan chart mingguan.
+    let sec = 0
+    for (const m of MUSCLE_TRACKED) vol.set(m, 0)
+    for (const s of visibleSessions) {
+      if (s.endedAt === null) continue
+      if (s.date < start || s.date > end) continue
+      for (const set of s.sets) {
+        const ex = exercises.find((e) => e.id === set.exerciseId)
+        if (!ex || !MUSCLE_TRACKED.includes(ex.muscleGroup)) {
+          other += volumeOf([set])
+          continue
+        }
+        const v = volumeOf([set])
+        vol.set(ex.muscleGroup, (vol.get(ex.muscleGroup) ?? 0) + v)
+        if (inclSecondary) {
+          for (const f of secondaryFactorsFor(ex.name)) {
+            if (!MUSCLE_TRACKED.includes(f.group)) continue
+            vol.set(f.group, (vol.get(f.group) ?? 0) + v * f.factor)
+            sec += v * f.factor
+          }
         }
       }
     }
+    return { vol, other, sec }
   }
-  const muscleList = Array.from(muscleVol.entries()).sort((a, b) => b[1] - a[1])
-  const maxMuscleVol = Math.max(...muscleList.map(([, v]) => v), otherVol, 1)
+  // Volume per otot + ringkasan minggu berjalan — untuk tab Minggu Ini di kartu Set per Otot
+  // (nama berprefix sets* supaya tidak bentrok dengan field thisWeek di muscleSets)
+  const setsWeekStart = mondayOf(today)
+  const setsWeekEnd = addDays(setsWeekStart, 6)
+  const setsWeekVol = volByMuscle(setsWeekStart, setsWeekEnd)
+  let setsWeekSessions = 0
+  let setsWeekSets = 0
+  let setsWeekVolume = 0
+  for (const s of visibleSessions) {
+    if (s.endedAt === null) continue
+    if (s.date < setsWeekStart || s.date > setsWeekEnd) continue
+    setsWeekSessions += 1
+    setsWeekSets += s.sets.length
+    setsWeekVolume += volumeOf(s.sets)
+  }
 
   // Weekly best e1RM per exercise (8 minggu kalender terakhir)
   const trendWins = buildTrendWeeks(today)
@@ -228,51 +248,21 @@ export default function Progress() {
     .filter((g): g is string => !!g)))]
   const prsFiltered = prMuscle === 'Semua' ? prs : prs.filter(([exId]) => exercises.find((e) => e.id === exId)?.muscleGroup === prMuscle)
 
-  // ===== Minggu ini: breakdown per grup otot =====
-  const thisWeekStart = mondayOf(today)
-  const thisWeekEnd = addDays(thisWeekStart, 6)
-  interface MuscleWeekInfo { sessions: Set<string>; sets: number; vol: number }
-  const thisWeekMuscle = new Map<string, MuscleWeekInfo>()
-  let thisWeekOther = 0
-  // Counter riil untuk footer: sesi unik, set sekali-hitung, volume mentah
-  // (= nilai bar mingguan), dan pecahan secondary terpisah.
-  const thisWeekUniqSessions = new Set<string>()
-  let thisWeekRealSets = 0
-  let thisWeekRawVol = 0
-  let thisWeekSecVol = 0
-  for (const m of MUSCLE_TRACKED) thisWeekMuscle.set(m, { sessions: new Set(), sets: 0, vol: 0 })
-  for (const s of sessions) {
-    if (s.endedAt === null) continue
-    if (s.date < thisWeekStart || s.date > thisWeekEnd) continue
-    thisWeekUniqSessions.add(s.id)
-    for (const set of s.sets) {
-      thisWeekRealSets += 1
-      thisWeekRawVol += volumeOf([set])
-      const ex = exercises.find((e) => e.id === set.exerciseId)
-      if (!ex || !MUSCLE_TRACKED.includes(ex.muscleGroup)) {
-        thisWeekOther += volumeOf([set])
-        continue
-      }
-      const info = thisWeekMuscle.get(ex.muscleGroup)!
-      info.sessions.add(s.id)
-      info.sets += 1
-      info.vol += volumeOf([set])
-      if (inclSecondary) {
-        for (const f of secondaryFactorsFor(ex.name)) {
-          if (!MUSCLE_TRACKED.includes(f.group)) continue
-          const sec = thisWeekMuscle.get(f.group)!
-          sec.sessions.add(s.id)
-          sec.sets += 1
-          sec.vol += volumeOf([set]) * f.factor
-          thisWeekSecVol += volumeOf([set]) * f.factor
-        }
-      }
-    }
-  }
-  const thisWeekList = Array.from(thisWeekMuscle.entries())
-    .filter(([, v]) => v.sets > 0)
-    .sort((a, b) => b[1].vol - a[1].vol)
-  const maxThisWeekVol = Math.max(...thisWeekList.map(([, v]) => v.vol), 1)
+  // Set per otot vs target — rata-rata set/minggu 4 minggu terakhir.
+  const muscleSets = useMemo(
+    () => avgWeeklySetsPerMuscle(visibleSessions, exercises, today, 4, inclSecondary),
+    [visibleSessions, exercises, today, inclSecondary],
+  )
+  const setScale = Math.max(SET_TARGET_MAX, ...muscleSets.rows.map((r) => r.avgPerWeek), 1)
+  // Tab Minggu Ini: urut per set minggu ini, skala mengikuti nilai minggu ini
+  const muscleSetsRows =
+    muscleSetsTab === 'week'
+      ? [...muscleSets.rows].sort((a, b) => b.thisWeek - a.thisWeek)
+      : muscleSets.rows
+  const muscleSetsScale =
+    muscleSetsTab === 'week'
+      ? Math.max(SET_TARGET_MAX, ...muscleSets.rows.map((r) => r.thisWeek), 1)
+      : setScale
 
   return (
     <div className="page">
@@ -285,47 +275,60 @@ export default function Progress() {
         <StatCard label="Volume total" value={fmtNumber(pageVolume) + ' kg'} />
       </div>
 
-      {/* ===== Otot Minggu Ini ===== */}
+      {/* ===== Set per Otot vs Target ===== */}
       <div className="card">
-        <div className="card-title">Otot Minggu Ini</div>
-        <div className="small muted" style={{ marginBottom: 8 }}>
-          {fmtRange({ start: thisWeekStart, end: thisWeekEnd })}
+        <div className="card-title">Set per Otot vs Target</div>
+        <div className="cal-toggle" style={{ marginBottom: 10 }}>
+          <button className={muscleSetsTab === 'avg' ? 'active' : ''} onClick={() => setMuscleSetsTab('avg')}>Target 4 mgg</button>
+          <button className={muscleSetsTab === 'week' ? 'active' : ''} onClick={() => setMuscleSetsTab('week')}>Minggu Ini</button>
         </div>
-        {thisWeekList.length === 0 ? (
-          <div className="small muted">Belum ada sesi latihan minggu ini.</div>
-        ) : (
-          <>
-          {thisWeekList.map(([m, v]) => (
-            <div key={m} className="row" style={{ marginTop: 6, alignItems: 'center' }}>
-              <span className="small" style={{ width: 64, fontWeight: 700 }}>{m}</span>
-              <div className="bar-track grow">
-                <div className="bar-fill" style={{ width: `${(v.vol / maxThisWeekVol) * 100}%` }} />
+        <div className="cal-toggle" style={{ marginBottom: 10 }}>
+          <button className={!inclSecondary ? 'active' : ''} onClick={() => setInclSecondary(false)}>Primary only</button>
+          <button className={inclSecondary ? 'active' : ''} onClick={() => setInclSecondary(true)}>Include secondary</button>
+        </div>
+        <div className="small muted" style={{ marginBottom: 8 }}>
+          {muscleSetsTab === 'avg'
+            ? `Rata-rata set/minggu · 4 minggu terakhir (${muscleSets.windowLabel})`
+            : `Set & volume minggu ini · ${muscleSets.thisWeekLabel}`}
+        </div>
+        {muscleSetsRows.map((r) => {
+          const val = muscleSetsTab === 'week' ? r.thisWeek : r.avgPerWeek
+          const st = setTargetStatus(val)
+          const pct = Math.min(100, (val / muscleSetsScale) * 100)
+          return (
+            <div key={r.muscle} className="row" style={{ marginTop: 6, alignItems: 'center' }}>
+              <span className="small" style={{ width: 64, fontWeight: 700 }}>{r.muscle}</span>
+              <div className="bar-track grow" style={{ position: 'relative' }}>
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: `${(SET_TARGET_MIN / muscleSetsScale) * 100}%`,
+                    width: `${((SET_TARGET_MAX - SET_TARGET_MIN) / muscleSetsScale) * 100}%`,
+                    top: 0,
+                    bottom: 0,
+                    background: 'rgba(52, 211, 153, 0.18)',
+                  }}
+                />
+                <div className="bar-fill" style={{ width: `${pct}%` }} />
               </div>
-              <div className="small muted" style={{ width: 100, textAlign: 'right' }}>
-                {v.sessions.size} sesi · {v.sets} set · {fmtNumber(Math.round(v.vol))} kg
+              <div className="small" style={{ width: muscleSetsTab === 'week' ? 176 : 112, textAlign: 'right' }}>
+                {fmtNumber(Math.round(val * 10) / 10)} {muscleSetsTab === 'week' ? 'set' : 'set/mgg'}
+                {muscleSetsTab === 'week' &&
+                  ` · ${fmtNumber(Math.round(setsWeekVol.vol.get(r.muscle) ?? 0))} kg`}{' '}
+                <span className={'badge ' + (st === 'pas' ? 'ok' : st === 'kurang' ? 'warn' : 'accent')}>
+                  {st === 'pas' ? 'Pas' : st === 'kurang' ? 'Kurang' : 'Lebih'}
+                </span>
               </div>
             </div>
-          ))}
-          {thisWeekOther > 0 && (
-            <div className="row" style={{ marginTop: 6, alignItems: 'center' }}>
-              <span className="small" style={{ width: 64, fontWeight: 700 }}>(Lainnya)</span>
-              <div className="bar-track grow">
-                <div className="bar-fill" style={{ width: `${(thisWeekOther / maxThisWeekVol) * 100}%` }} />
-              </div>
-              <div className="small muted" style={{ width: 100, textAlign: 'right' }}>
-                · {fmtNumber(Math.round(thisWeekOther))} kg
-              </div>
-            </div>
-          )}
-          <div className="small muted" style={{ marginTop: 8 }}>
-            {thisWeekUniqSessions.size} sesi ·{' '}
-            {thisWeekRealSets} total set ·{' '}
-            {fmtNumber(Math.round(thisWeekRawVol))} kg volume
-            {inclSecondary && thisWeekSecVol > 0 && ` · +${fmtNumber(Math.round(thisWeekSecVol))} kg secondary`}
-            {thisWeekOther > 0 && ` · (Lainnya) ${fmtNumber(Math.round(thisWeekOther))} kg`}
-          </div>
-          </>
-        )}
+          )
+        })}
+        <div className="small muted" style={{ marginTop: 8 }}>
+          Target {SET_TARGET_MIN}–{SET_TARGET_MAX} set/otot/minggu · zona hijau = target · set sekunder
+          dihitung pecahan (mis. Bench Press → Trisep 0,5)
+          {inclSecondary ? '' : ' · saat ini primer saja — ubah di toggle "Include secondary" di atas'}
+          {muscleSetsTab === 'week' &&
+            ` · ${setsWeekSessions} sesi · ${setsWeekSets} set · ${fmtNumber(Math.round(setsWeekVolume))} kg minggu ini`}
+        </div>
       </div>
 
       <div className="card">
@@ -346,42 +349,6 @@ export default function Progress() {
             <span className="small" style={{ width: 52, textAlign: 'right' }}>{fmtNumber(w.vol)}</span>
           </div>
         ))}
-      </div>
-
-      <div className="card">
-        <div className="card-title">Volume per grup otot (kg)</div>
-        <div className="cal-toggle" style={{ marginBottom: 10 }}>
-          <button className={!inclSecondary ? 'active' : ''} onClick={() => setInclSecondary(false)}>Primary only</button>
-          <button className={inclSecondary ? 'active' : ''} onClick={() => setInclSecondary(true)}>Include secondary</button>
-        </div>
-        {muscleList.map(([m, v]) => (
-          <div key={m} className="row" style={{ marginTop: 6 }}>
-            <span className="small muted" style={{ width: 96 }}>{m}</span>
-            <div className="bar-track grow">
-              <div className="bar-fill" style={{ width: `${(v / maxMuscleVol) * 100}%` }} />
-            </div>
-            <span className="small" style={{ width: 60, textAlign: 'right' }}>{fmtNumber(v)}</span>
-          </div>
-        ))}
-        {otherVol > 0 && (
-          <div className="row" style={{ marginTop: 6 }}>
-            <span className="small muted" style={{ width: 96 }}>(Lainnya)</span>
-            <div className="bar-track grow">
-              <div className="bar-fill" style={{ width: `${(otherVol / maxMuscleVol) * 100}%` }} />
-            </div>
-            <span className="small" style={{ width: 60, textAlign: 'right' }}>{fmtNumber(otherVol)}</span>
-          </div>
-        )}
-        <div className="small muted" style={{ marginTop: 8 }}>
-          {pageSessions} sesi · {pageSets} set · {fmtNumber(pageVolume)} kg volume
-          {inclSecondary && secVolTotal > 0 && ` · +${fmtNumber(Math.round(secVolTotal))} kg secondary`}
-          {otherVol > 0 && ` · (Lainnya) ${fmtNumber(otherVol)} kg — gerakan tidak ada di Library atau Cardio`}
-        </div>
-        {inclSecondary && (
-          <div className="small muted" style={{ marginTop: 8 }}>
-            Termasuk kontribusi otot sekunder (mis. Bench Press → Trisep 0.5, Bahu 0.3 · Squat → Punggung 0.3, Core 0.4).
-          </div>
-        )}
       </div>
 
       <div className="card">

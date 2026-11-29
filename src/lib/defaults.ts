@@ -41,6 +41,7 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   { name: 'DB Bench Press', muscleGroup: 'Dada', equipment: 'Dumbbell', category: 'push', extraCategories: ['easy'] },
   { name: 'DB Lateral Raise', muscleGroup: 'Bahu', equipment: 'Dumbbell', category: 'push', extraCategories: ['easy'] },
   { name: 'Tricep Pushdown', muscleGroup: 'Trisep', equipment: 'Kabel', category: 'push', extraCategories: ['easy'] },
+  { name: 'Overhead Tricep Extension', muscleGroup: 'Trisep', equipment: 'Dumbbell', category: 'push', extraCategories: ['easy'] },
   { name: 'Zottman Curl', muscleGroup: 'Bisep', equipment: 'Dumbbell', category: 'push', extraCategories: ['easy'] },
 
   // ===== PULL =====
@@ -72,6 +73,15 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   // ===== EASY / HOME =====
   { name: 'Push-Up', muscleGroup: 'Dada', equipment: 'Bodyweight', category: 'home' },
   { name: 'Chin-Up', muscleGroup: 'Punggung', equipment: 'Bodyweight', category: 'easy', extraCategories: ['pull'] },
+
+  // ===== CORE =====
+  // Pertama kali Core punya gerakan primer — sebelumnya Core hanya terisi
+  // dari secondary (squat/deadlift/dll). Kategori 'easy' (Full Body).
+  { name: 'Plank', muscleGroup: 'Core', equipment: 'Bodyweight', category: 'easy', type: 'duration' },
+  { name: 'Crunch', muscleGroup: 'Core', equipment: 'Bodyweight', category: 'easy' },
+  { name: 'Hanging Leg Raise', muscleGroup: 'Core', equipment: 'Bodyweight', category: 'easy' },
+  { name: 'Russian Twist', muscleGroup: 'Core', equipment: 'Dumbbell', category: 'easy' },
+  { name: 'Dead Bug', muscleGroup: 'Core', equipment: 'Bodyweight', category: 'easy' },
 
   // ===== CARDIO =====
   { name: 'Treadmill', muscleGroup: 'Cardio', equipment: 'Bodyweight', category: 'cardio', type: 'duration' },
