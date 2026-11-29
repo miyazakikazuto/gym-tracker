@@ -70,15 +70,16 @@ export function cardioWeekStatus(dist: number): { status: CardioWeekStatus; diff
   return { status: 'lebih', diff: dist - CARDIO_WEEK_MAX_KM }
 }
 
-// ===== BREAKDOWN BULANAN CARDIO — 5 kategori (Plan B) =====
-// Jalan Kaki | Hiking(+Trail) | Running(Easy Running/Lari) | Treadmill | Lainnya(Bike/terhapus)
+// ===== BREAKDOWN BULANAN CARDIO — 6 kategori (Plan B) =====
+// Jalan Kaki | Hiking(+Trail) | Running(Easy Running/Lari) | Treadmill | Bike | Lainnya(terhapus)
 // Treadmill dipisah dari Running supaya elevasi outdoor tidak terdilusi (0 treadmill).
-export type CardioCategory = 'jalan' | 'hiking' | 'running' | 'treadmill' | 'lain'
+export type CardioCategory = 'jalan' | 'hiking' | 'running' | 'treadmill' | 'bike' | 'lain'
 export const CARDIO_CATEGORY_LABEL: Record<CardioCategory, string> = {
   jalan: 'Jalan Kaki',
   hiking: 'Hiking',
   running: 'Running',
   treadmill: 'Treadmill',
+  bike: 'Bersepeda',
   lain: 'Lainnya',
 }
 
@@ -87,6 +88,7 @@ export function cardioCategoryOf(exName: string): CardioCategory {
   if (n.includes('jalan kaki')) return 'jalan'
   if (n.includes('hiking') || n.includes('hike') || n.includes('trail')) return 'hiking'
   if (n.includes('treadmill')) return 'treadmill'
+  if (n.includes('bike') || n.includes('sepeda') || n.includes('gowes')) return 'bike'
   if (n.includes('running') || (n.includes('lari') && !n.includes('lari kecil'))) return 'running'
   return 'lain'
 }
@@ -128,7 +130,7 @@ export function cardioMonthBreakdown(
     if (countedTotal) totalIds.add(s.id)
     for (const c of catSeen) ensure(c).ids.add(s.id)
   }
-  const ORDER: CardioCategory[] = ['jalan', 'hiking', 'running', 'treadmill', 'lain']
+  const ORDER: CardioCategory[] = ['jalan', 'hiking', 'running', 'treadmill', 'bike', 'lain']
   const out: CardioBreakdown[] = ORDER.filter((k) => byCat.has(k)).map((k) => {
     const v = byCat.get(k)!
     return { key: k, label: CARDIO_CATEGORY_LABEL[k], dist: v.dist, dur: v.dur, elev: v.elev, sessions: v.ids.size }

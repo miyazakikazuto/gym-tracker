@@ -90,10 +90,9 @@ export default function Progress() {
   const weekLabel = (start: string, end: string) =>
     start.slice(8, 10) + '/' + start.slice(5, 7) + '–' + end.slice(8, 10) + '/' + end.slice(5, 7)
 
-  // Volume per grup otot (mengikuti halaman pager volume)
+  // Volume (kg) per otot untuk satu rentang tanggal — dipakai tab Minggu Ini
+  // di kartu Set per Otot.
   const MUSCLE_TRACKED = ['Dada', 'Punggung', 'Kaki', 'Bahu', 'Bisep', 'Trisep', 'Forearm', 'Core']
-  // Volume (kg) per otot untuk satu rentang tanggal — dipakai kartu volume
-  // (4 minggu halaman pager) dan tab Minggu Ini di kartu Set per Otot.
   const volByMuscle = (start: string, end: string) => {
     const vol = new Map<string, number>()
     // Volume yang tak teratribusi ke otot terlacak (gerakan hilang dari Library /
@@ -125,12 +124,6 @@ export default function Progress() {
     }
     return { vol, other, sec }
   }
-  const { vol: muscleVol, other: otherVol, sec: secVolTotal } = volByMuscle(
-    weeks[0].start,
-    weeks[weeks.length - 1].end,
-  )
-  const muscleList = Array.from(muscleVol.entries()).sort((a, b) => b[1] - a[1])
-  const maxMuscleVol = Math.max(...muscleList.map(([, v]) => v), otherVol, 1)
   // Volume per otot + ringkasan minggu berjalan — untuk tab Minggu Ini di kartu Set per Otot
   // (nama berprefix sets* supaya tidak bentrok dengan field thisWeek di muscleSets)
   const setsWeekStart = mondayOf(today)
@@ -289,6 +282,10 @@ export default function Progress() {
           <button className={muscleSetsTab === 'avg' ? 'active' : ''} onClick={() => setMuscleSetsTab('avg')}>Target 4 mgg</button>
           <button className={muscleSetsTab === 'week' ? 'active' : ''} onClick={() => setMuscleSetsTab('week')}>Minggu Ini</button>
         </div>
+        <div className="cal-toggle" style={{ marginBottom: 10 }}>
+          <button className={!inclSecondary ? 'active' : ''} onClick={() => setInclSecondary(false)}>Primary only</button>
+          <button className={inclSecondary ? 'active' : ''} onClick={() => setInclSecondary(true)}>Include secondary</button>
+        </div>
         <div className="small muted" style={{ marginBottom: 8 }}>
           {muscleSetsTab === 'avg'
             ? `Rata-rata set/minggu · 4 minggu terakhir (${muscleSets.windowLabel})`
@@ -328,7 +325,7 @@ export default function Progress() {
         <div className="small muted" style={{ marginTop: 8 }}>
           Target {SET_TARGET_MIN}–{SET_TARGET_MAX} set/otot/minggu · zona hijau = target · set sekunder
           dihitung pecahan (mis. Bench Press → Trisep 0,5)
-          {inclSecondary ? '' : ' · saat ini primer saja — ubah di toggle "Include secondary" pada kartu volume'}
+          {inclSecondary ? '' : ' · saat ini primer saja — ubah di toggle "Include secondary" di atas'}
           {muscleSetsTab === 'week' &&
             ` · ${setsWeekSessions} sesi · ${setsWeekSets} set · ${fmtNumber(Math.round(setsWeekVolume))} kg minggu ini`}
         </div>
@@ -352,42 +349,6 @@ export default function Progress() {
             <span className="small" style={{ width: 52, textAlign: 'right' }}>{fmtNumber(w.vol)}</span>
           </div>
         ))}
-      </div>
-
-      <div className="card">
-        <div className="card-title">Volume per grup otot (kg)</div>
-        <div className="cal-toggle" style={{ marginBottom: 10 }}>
-          <button className={!inclSecondary ? 'active' : ''} onClick={() => setInclSecondary(false)}>Primary only</button>
-          <button className={inclSecondary ? 'active' : ''} onClick={() => setInclSecondary(true)}>Include secondary</button>
-        </div>
-        {muscleList.map(([m, v]) => (
-          <div key={m} className="row" style={{ marginTop: 6 }}>
-            <span className="small muted" style={{ width: 96 }}>{m}</span>
-            <div className="bar-track grow">
-              <div className="bar-fill" style={{ width: `${(v / maxMuscleVol) * 100}%` }} />
-            </div>
-            <span className="small" style={{ width: 60, textAlign: 'right' }}>{fmtNumber(v)}</span>
-          </div>
-        ))}
-        {otherVol > 0 && (
-          <div className="row" style={{ marginTop: 6 }}>
-            <span className="small muted" style={{ width: 96 }}>(Lainnya)</span>
-            <div className="bar-track grow">
-              <div className="bar-fill" style={{ width: `${(otherVol / maxMuscleVol) * 100}%` }} />
-            </div>
-            <span className="small" style={{ width: 60, textAlign: 'right' }}>{fmtNumber(otherVol)}</span>
-          </div>
-        )}
-        <div className="small muted" style={{ marginTop: 8 }}>
-          {pageSessions} sesi · {pageSets} set · {fmtNumber(pageVolume)} kg volume
-          {inclSecondary && secVolTotal > 0 && ` · +${fmtNumber(Math.round(secVolTotal))} kg secondary`}
-          {otherVol > 0 && ` · (Lainnya) ${fmtNumber(otherVol)} kg — gerakan tidak ada di Library atau Cardio`}
-        </div>
-        {inclSecondary && (
-          <div className="small muted" style={{ marginTop: 8 }}>
-            Termasuk kontribusi otot sekunder (mis. Bench Press → Trisep 0.5, Bahu 0.3 · Squat → Punggung 0.3, Core 0.4).
-          </div>
-        )}
       </div>
 
       <div className="card">
