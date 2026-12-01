@@ -7,7 +7,7 @@ import { formatHM, formatDMYWIB, parseKey, isNoonPlaceholder } from '../lib/date
 import { getExerciseName, categoryKeysOfExercise, exerciseIsDuration, bestSetResult, fmtNumber, isCountedSession, normalizeRestSession, renumberExerciseSets, moveExerciseSets, toggleFlag } from '../lib/helpers'
 import { e1rm } from '../lib/e1rm'
 import { presetByName, presetByLooseName, stripSticker, isRestLoose } from '../lib/templates'
-import { autoIntensityOf, autoPrefillWeight, intensityForRpe } from '../lib/autoreg'
+import { AUTO_INTENSITIES, autoIntensityOf, autoPrefillWeight, intensityForRpe } from '../lib/autoreg'
 import { rampWeights } from '../lib/setRamp'
 import { deleteField } from 'firebase/firestore'
 import { getPrescribedWeights, getScheme, getSbdLiftForSession, computeExcludedTypes, computePosition } from '../lib/progression'
@@ -15,7 +15,7 @@ import { formatSessionForAI, findPrevSessionsByExercise } from '../lib/sessionSu
 import { REHAB_ISO_HOLD_SEC, REHAB_PAIN_STOP, rehabWaveAt, rehabPoolKeys } from '../lib/rehab'
 import Modal from '../components/Modal'
 import DecimalInput from '../components/DecimalInput'
-import type { SessionSet } from '../types'
+import type { AutoIntensity, SessionSet } from '../types'
 
 interface SetResult {
   weightKg: number
@@ -532,6 +532,12 @@ export default function Session() {
     }, 400)
   }
 
+  function patchSessionIntensity(value: AutoIntensity) {
+    if (!uid) return
+    void updateSession(uid, sid, { intensity: value } as never)
+      .catch(() => showToast('Gagal ubah intensitas — cek koneksi', 'error'))
+  }
+
   function isCardio(exId: string): boolean {
     const ex = exercises.find((e) => e.id === exId)
     if (!ex) return false
@@ -963,6 +969,28 @@ export default function Session() {
           placeholder="Cara badan hari ini, PR, dll…"
         />
       </div>
+
+      {/* Intensitas sesi — bisa diubah di sini (sesi dari Riwayat tidak bawa intensitas) */}
+      {settings.autoRegMode === true && (
+        <div className="card">
+          <div className="card-title">Intensitas sesi</div>
+          <div className="row wrap" style={{ gap: 6 }}>
+            {AUTO_INTENSITIES.map((o) => (
+              <button
+                key={o.key}
+                className={'rpe-chip' + (session.intensity === o.key ? ' active' : '')}
+                onClick={() => patchSessionIntensity(o.key)}
+                title={o.desc}
+              >
+                {o.label} · {o.rpe}
+              </button>
+            ))}
+          </div>
+          <div className="small muted" style={{ marginTop: 6 }}>
+            {session.intensity ? autoIntensityOf(session.intensity).desc : 'Belum dipilih — badge intensitas tidak tampil'}
+          </div>
+        </div>
+      )}
 
       {/* RPE sesi 1-10 di bawah — bukan per gerakan */}
       <div className="card">
