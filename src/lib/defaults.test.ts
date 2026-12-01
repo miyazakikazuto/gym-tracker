@@ -12,4 +12,14 @@ describe('DEFAULT_EXERCISES', () => {
       extraCategories: ['easy'],
     })
   })
+  it('Dips ada untuk seed akun baru', () => {
+    const d = DEFAULT_EXERCISES.find((e) => e.name === 'Dips')
+    expect(d).toEqual({
+      name: 'Dips',
+      muscleGroup: 'Trisep',
+      equipment: 'Bodyweight',
+      category: 'push',
+      extraCategories: ['easy'],
+    })
+  })
 })
