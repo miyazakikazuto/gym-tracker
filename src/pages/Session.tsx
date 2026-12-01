@@ -7,7 +7,7 @@ import { formatHM, formatDMYWIB, parseKey, isNoonPlaceholder } from '../lib/date
 import { getExerciseName, categoryKeysOfExercise, exerciseIsDuration, bestSetResult, fmtNumber, isCountedSession, normalizeRestSession, renumberExerciseSets, moveExerciseSets, toggleFlag } from '../lib/helpers'
 import { e1rm } from '../lib/e1rm'
 import { presetByName, presetByLooseName, stripSticker, isRestLoose } from '../lib/templates'
-import { autoIntensityOf, autoPrefillWeight } from '../lib/autoreg'
+import { autoIntensityOf, autoPrefillWeight, intensityForRpe } from '../lib/autoreg'
 import { rampWeights } from '../lib/setRamp'
 import { deleteField } from 'firebase/firestore'
 import { getPrescribedWeights, getScheme, getSbdLiftForSession, computeExcludedTypes, computePosition } from '../lib/progression'
@@ -979,7 +979,12 @@ export default function Session() {
           ))}
         </div>
         <div className="small muted" style={{ marginTop: 6 }}>
-          1:sangat ringan · 5:sedang · 8:berat · 10:maksimal {localRpe != null && `(terpilih ${localRpe})`}
+          {localRpe == null
+            ? '6: Ringan · 7–8: Sedang · 9–10: Berat'
+            : (() => {
+                const opt = intensityForRpe(localRpe)
+                return opt ? `RPE ${localRpe} → ${opt.label} · ${opt.rpe}` : `RPE ${localRpe} — di bawah Ringan`
+              })()}
         </div>
       </div>
 
