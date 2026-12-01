@@ -980,9 +980,9 @@ export default function Session() {
                 key={o.key}
                 className={'rpe-chip' + (session.intensity === o.key ? ' active' : '')}
                 onClick={() => patchSessionIntensity(o.key)}
-                title={o.desc}
+                title={`${o.desc} (≈ ${o.rpe})`}
               >
-                {o.label} · {o.rpe}
+                {o.label}
               </button>
             ))}
           </div>
