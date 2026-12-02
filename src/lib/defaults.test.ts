@@ -12,10 +12,20 @@ describe('DEFAULT_EXERCISES', () => {
       extraCategories: ['easy'],
     })
   })
-  it('Dips ada untuk seed akun baru', () => {
-    const d = DEFAULT_EXERCISES.find((e) => e.name === 'Dips')
+  it('Chest Dips ada untuk seed akun baru', () => {
+    const d = DEFAULT_EXERCISES.find((e) => e.name === 'Chest Dips')
     expect(d).toEqual({
-      name: 'Dips',
+      name: 'Chest Dips',
+      muscleGroup: 'Dada',
+      equipment: 'Bodyweight',
+      category: 'push',
+      extraCategories: ['easy'],
+    })
+  })
+  it('Tricep Dips ada untuk seed akun baru', () => {
+    const d = DEFAULT_EXERCISES.find((e) => e.name === 'Tricep Dips')
+    expect(d).toEqual({
+      name: 'Tricep Dips',
       muscleGroup: 'Trisep',
       equipment: 'Bodyweight',
       category: 'push',

@@ -190,11 +190,14 @@ describe('Zottman Curl ada di preset Arm & Shoulder', () => {
   })
 })
 
-describe('Dips ada di preset Arm & Shoulder', () => {
+describe('Chest Dips & Tricep Dips ada di preset Arm & Shoulder', () => {
   it('sync preset ke akun lama bisa menemukannya', () => {
     const arm = presetByKey('push')
-    const d = arm?.exercises.find((e) => e.name === 'Dips')
-    expect(d).toEqual({ name: 'Dips', muscleGroup: 'Trisep', equipment: 'Bodyweight' })
+    const c = arm?.exercises.find((e) => e.name === 'Chest Dips')
+    expect(c).toEqual({ name: 'Chest Dips', muscleGroup: 'Dada', equipment: 'Bodyweight' })
+    expect(baseCategoryForPresetKey('push', 'Dada')).toBe('push')
+    const t = arm?.exercises.find((e) => e.name === 'Tricep Dips')
+    expect(t).toEqual({ name: 'Tricep Dips', muscleGroup: 'Trisep', equipment: 'Bodyweight' })
     expect(baseCategoryForPresetKey('push', 'Trisep')).toBe('push')
   })
 })

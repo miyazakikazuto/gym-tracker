@@ -28,6 +28,7 @@ const TABLE: MuscleMapEntry[] = [
   { patterns: ['fly', 'pec deck'], secondary: [{ group: 'Bahu', factor: 0.1 }, { group: 'Trisep', factor: 0.1 }] },
   { patterns: ['push up', 'pushup', 'push-up'], secondary: [{ group: 'Trisep', factor: 0.4 }, { group: 'Bahu', factor: 0.2 }] },
   { patterns: ['pushdown', 'push down', 'tricep extension', 'triceps extension'], secondary: [{ group: 'Forearm', factor: 0.2 }] },
+  { patterns: ['chest dip'], secondary: [{ group: 'Trisep', factor: 0.5 }, { group: 'Bahu', factor: 0.2 }] },
   { patterns: ['dips', 'dip'], secondary: [{ group: 'Dada', factor: 0.5 }, { group: 'Bahu', factor: 0.2 }] },
 
   // ===== PULL =====
