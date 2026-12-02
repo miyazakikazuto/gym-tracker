@@ -17,6 +17,7 @@ import {
   updateSession,
   upsertBodyweight,
   deleteBodyweight,
+  deleteExercise,
   patchExerciseCategories,
 } from '../lib/gymstore'
 import { categoryOfExercise, isCountedSession, renumberExerciseSets, fixReversedSessionTimes } from '../lib/helpers'
@@ -296,9 +297,44 @@ export function DataProvider({ children }: { children: ReactNode }) {
     })()
   }, [uid, ready, plans])
 
+  // Migrasi sekali jalan: gerakan "Isometrik Quad 60°" dihapus (2 Des 2026) —
+  // set di history yang memakainya dipindah dulu ke "Iso Leg Extension",
+  // baru gerakannya dihapus dari library. Idempoten: kalau Quad sudah tidak
+  // ada di library, tidak ada yang ditulis ulang. Skip (tanpa hapus) bila
+  // Iso Leg Extension tidak ketemu, supaya tidak ada set yatim "[Terhapus ...]".
+  const quadMigrateRef = useRef(false)
+  useEffect(() => {
+    if (!uid || !ready || !exercisesFromServer || quadMigrateRef.current) return
+    const quad = exercises.find((e) => e.name.trim().toLowerCase() === 'isometrik quad 60°')
+    if (!quad) return
+    const iso = exercises.find((e) => e.name.trim().toLowerCase() === 'iso leg extension')
+    if (!iso) {
+      console.warn('[DataContext] migrasi Quad dilewati: Iso Leg Extension tidak ada di library')
+      return
+    }
+    const affected = sessions.filter((s) => s.sets.some((x) => x.exerciseId === quad.id))
+    const moved = affected.reduce((n, s) => n + s.sets.filter((x) => x.exerciseId === quad.id).length, 0)
+    quadMigrateRef.current = true
+    void (async () => {
+      try {
+        for (const s of affected) {
+          const sets = s.sets.map((x) => (x.exerciseId === quad.id ? { ...x, exerciseId: iso.id } : x))
+          await updateSession(uid, s.id, { sets })
+        }
+        await deleteExercise(uid, quad.id)
+        showToast(moved > 0 ? `Isometrik Quad 60° dihapus — ${moved} set dipindah ke Iso Leg Extension` : 'Isometrik Quad 60° dihapus dari library')
+      } catch (err) {
+        console.warn('[DataContext] migrasi Quad gagal:', err)
+        showToast('Migrasi Isometrik Quad gagal — coba lagi', 'error')
+      } finally {
+        quadMigrateRef.current = false
+      }
+    })()
+  }, [uid, ready, exercisesFromServer, exercises, sessions])
+
   // Sinkronisasi gerakan preset baru ke akun lama (sekali jalan):
   // seed hanya untuk akun kosong + templatePlan di-bypass bila plan sudah ada,
-  // jadi preset baru (Jalan Kaki, Isometrik Quad, unilateral kanan) tidak pernah
+  // jadi preset baru (Jalan Kaki, unilateral kanan) tidak pernah
   // masuk library lama. Sync ini cuma TAMBAH yang hilang via 1 batch.
   const syncedRef = useRef(false)
   useEffect(() => {

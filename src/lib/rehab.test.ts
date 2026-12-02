@@ -70,7 +70,7 @@ describe('shouldStopRehabSet', () => {
 
 describe('hasIsoSet', () => {
   const exs = [
-    { id: 'iso1', name: 'Isometrik Quad 60°', muscleGroup: 'Kaki', equipment: 'Machine' },
+    { id: 'iso1', name: 'Iso Leg Extension', muscleGroup: 'Kaki', equipment: 'Machine' },
     { id: 'c1', name: 'Treadmill', muscleGroup: 'Cardio', equipment: 'Bodyweight' },
   ]
   const isoSess = (id: string, planName: string, sets: Session['sets']) =>

@@ -28,6 +28,7 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   { name: 'Barbell Squat', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg', extraCategories: ['pull'] },
   { name: 'Sumo deadlift', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg', extraCategories: ['pull'] },
   { name: 'Cable Hip Abduction', muscleGroup: 'Kaki', equipment: 'Kabel', category: 'leg', extraCategories: ['push', 'easy'] },
+  { name: 'Wall Sit', muscleGroup: 'Kaki', equipment: 'Bodyweight', category: 'leg', extraCategories: ['easy'], type: 'duration' },
 
   // ===== PUSH =====
   { name: 'Lateral Raise Cable', muscleGroup: 'Bahu', equipment: 'Kabel', category: 'push' },
@@ -66,7 +67,6 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   { name: 'Farmer hold', muscleGroup: 'Forearm', equipment: 'Dumbbell', category: 'pull', extraCategories: ['easy'], type: 'duration' },
 
   // ===== REHAB (unilateral kanan + isometrik — tangan kiri rest) =====
-  { name: 'Isometrik Quad 60°', muscleGroup: 'Kaki', equipment: 'Machine', category: 'leg', type: 'duration' },
   { name: 'Single-Arm DB Press Kanan', muscleGroup: 'Dada', equipment: 'Dumbbell', category: 'push' },
   { name: 'Single-Arm Cable Row Kanan', muscleGroup: 'Punggung', equipment: 'Kabel', category: 'pull' },
   { name: 'Single-Arm Lateral Raise Kanan', muscleGroup: 'Bahu', equipment: 'Dumbbell', category: 'push' },

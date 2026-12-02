@@ -22,6 +22,17 @@ describe('DEFAULT_EXERCISES', () => {
       extraCategories: ['easy'],
     })
   })
+  it('Wall Sit ada untuk seed akun baru', () => {
+    const w = DEFAULT_EXERCISES.find((e) => e.name === 'Wall Sit')
+    expect(w).toEqual({
+      name: 'Wall Sit',
+      muscleGroup: 'Kaki',
+      equipment: 'Bodyweight',
+      category: 'leg',
+      extraCategories: ['easy'],
+      type: 'duration',
+    })
+  })
   it('Tricep Dips ada untuk seed akun baru', () => {
     const d = DEFAULT_EXERCISES.find((e) => e.name === 'Tricep Dips')
     expect(d).toEqual({
