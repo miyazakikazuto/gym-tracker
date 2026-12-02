@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { dateKey, parseKey, addDays, weekStart, mondayOf, formatDMYWIB, formatDMYInput, parseDMY, volumeOf, MONTHS } from './date'
+import { dateKey, parseKey, addDays, weekStart, mondayOf, formatDMYWIB, formatDMYInput, parseDMY, volumeOf, bodyweightFactorFor, latestBodyweightKg, MONTHS } from './date'
 
 describe('dateKey / parseKey round-trip WIB', () => {
   it('round-trip', () => {
@@ -86,5 +86,45 @@ describe('volumeOf', () => {
   })
   it('0 sets → 0', () => {
     expect(volumeOf([])).toBe(0)
+  })
+  it('bodyweight: beban badan + beban tambahan', () => {
+    const exs = [
+      { id: 'pu', name: 'Pull-Up' },
+      { id: 'po', name: 'Push-Up' },
+      { id: 'sq', name: 'Squat' },
+    ]
+    const opts = { exercises: exs, bodyweightKg: 56 }
+    // Pull-Up 5 kg × 4 = (56 + 5) × 4 = 244
+    expect(volumeOf([{ weightKg: 5, reps: 4, exerciseId: 'pu' }], opts)).toBe(244)
+    // Push-Up 0 kg × 10 = 0,64 × 56 × 10 = 358,4
+    expect(volumeOf([{ weightKg: 0, reps: 10, exerciseId: 'po' }], opts)).toBeCloseTo(358.4)
+    // Squat tidak kena faktor
+    expect(volumeOf([{ weightKg: 100, reps: 5, exerciseId: 'sq' }], opts)).toBe(500)
+    // tanpa opts → perilaku lama (0 kg)
+    expect(volumeOf([{ weightKg: 5, reps: 4, exerciseId: 'pu' }])).toBe(20)
+    // tanpa entri berat badan → 0
+    expect(volumeOf([{ weightKg: 5, reps: 4, exerciseId: 'pu' }], { exercises: exs, bodyweightKg: 0 })).toBe(20)
+    // gerakan tak dikenal → 0
+    expect(volumeOf([{ weightKg: 0, reps: 8, exerciseId: '???' }], opts)).toBe(0)
+  })
+})
+
+describe('bodyweightFactorFor / latestBodyweightKg', () => {
+  it('Pull-Up/Chin-Up/Dips = 1, Push-Up = 0.64, lain = 0', () => {
+    expect(bodyweightFactorFor('Pull-Up')).toBe(1)
+    expect(bodyweightFactorFor('Chin-Up')).toBe(1)
+    expect(bodyweightFactorFor('Chest Dips')).toBe(1)
+    expect(bodyweightFactorFor('Tricep Dips')).toBe(1)
+    expect(bodyweightFactorFor('Dips')).toBe(1)
+    expect(bodyweightFactorFor('Push-Up')).toBe(0.64)
+    expect(bodyweightFactorFor('Squat')).toBe(0)
+    expect(bodyweightFactorFor('Plank')).toBe(0)
+    expect(bodyweightFactorFor('Wall Sit')).toBe(0)
+    expect(bodyweightFactorFor('Treadmill')).toBe(0)
+  })
+  it('latestBodyweightKg: entri tanggal terbesar; kosong → 0', () => {
+    expect(latestBodyweightKg([])).toBe(0)
+    expect(latestBodyweightKg([{ date: '2026-11-06', kg: 55.3 }, { date: '2026-12-02', kg: 56 }])).toBe(56)
+    expect(latestBodyweightKg([{ date: '2026-12-02', kg: 56 }, { date: '2026-11-06', kg: 55.3 }])).toBe(56)
   })
 })

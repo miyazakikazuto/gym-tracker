@@ -1,7 +1,7 @@
 // Rekap mingguan/bulanan siap-tempel ke AI: agregat sesi selesai dalam periode,
 // volume per otot (primary saja — angka jujur, tanpa secondary), per gerakan
 // dengan delta vs periode sebelumnya, dan tren berat badan.
-import { addDays, mondayOf, MONTHS, todayKey, volumeOf, weekStart } from './date'
+import { addDays, mondayOf, MONTHS, todayKey, volumeOf, latestBodyweightKg, weekStart } from './date'
 import { getExerciseName, fmtNumber } from './helpers'
 import { isRest } from './templates'
 import { computeExcludedTypes, computePosition, getScheme } from './progression'
@@ -187,9 +187,9 @@ export function fmtRange(w: PeriodWindow): string {
   return `${d1} ${MONTHS[Number(m1) - 1]} – ${d2} ${MONTHS[Number(m2) - 1]} ${y2}`
 }
 
-function totalVolume(sessions: Session[]): number {
+function totalVolume(sessions: Session[], opts?: { exercises?: Exercise[]; bodyweightKg?: number }): number {
   let vol = 0
-  for (const s of sessions) vol += volumeOf(s.sets)
+  for (const s of sessions) vol += volumeOf(s.sets, opts)
   return vol
 }
 
@@ -204,7 +204,7 @@ interface ExerciseAgg {
   isCardioLike: boolean
 }
 
-function aggregateByExercise(sessions: Session[], cardioIds: Set<string>): Map<string, ExerciseAgg> {
+function aggregateByExercise(sessions: Session[], cardioIds: Set<string>, opts?: { exercises?: Exercise[]; bodyweightKg?: number }): Map<string, ExerciseAgg> {
   const map = new Map<string, ExerciseAgg>()
   for (const s of sessions) {
     for (const set of s.sets) {
@@ -223,7 +223,7 @@ function aggregateByExercise(sessions: Session[], cardioIds: Set<string>): Map<s
         map.set(set.exerciseId, a)
       }
       a.sets += 1
-      a.vol += volumeOf([set])
+      a.vol += volumeOf([set], opts)
       if (set.weightKg > a.bestWeight) {
         a.bestWeight = set.weightKg
         a.bestReps = set.reps
@@ -256,6 +256,8 @@ export function formatPeriodForAI(input: {
   settings?: Partial<UserSettings>
 }): string {
   const { sessions, exercises, bodyweights, window: w, prev, kind = 'mingguan', settings } = input
+  // Volume gerakan bodyweight pakai berat badan terakhir dari log.
+  const volOpts = { exercises, bodyweightKg: latestBodyweightKg(bodyweights) }
 
   const title =
     kind === 'bulanan'
@@ -301,7 +303,7 @@ export function formatPeriodForAI(input: {
     }, 0) / 60000,
   )
   lines.push(
-    `Total: ${totalSets} set · ${fmtNumber(Math.round(totalVolume(finished)))} kg volume · ${Math.floor(totalMin / 60)} j ${totalMin % 60} mnt`,
+    `Total: ${totalSets} set · ${fmtNumber(Math.round(totalVolume(finished, volOpts)))} kg volume · ${Math.floor(totalMin / 60)} j ${totalMin % 60} mnt`,
     '',
   )
 
@@ -311,7 +313,7 @@ export function formatPeriodForAI(input: {
     for (const set of s.sets) {
       const mg = exercises.find((e) => e.id === set.exerciseId)?.muscleGroup
       if (!mg || mg === 'Cardio') continue
-      muscleVol.set(mg, (muscleVol.get(mg) ?? 0) + volumeOf([set]))
+      muscleVol.set(mg, (muscleVol.get(mg) ?? 0) + volumeOf([set], volOpts))
     }
   }
   const muscles = Array.from(muscleVol.entries()).sort((a, b) => b[1] - a[1])
@@ -325,8 +327,8 @@ export function formatPeriodForAI(input: {
   const cardioIds = new Set(
     exercises.filter((e) => e.muscleGroup === 'Cardio' || e.category === 'cardio').map((e) => e.id),
   )
-  const agg = aggregateByExercise(finished, cardioIds)
-  const aggPrev = prev ? aggregateByExercise(sessions.filter((s) => inPeriod(s, prev)), cardioIds) : null
+  const agg = aggregateByExercise(finished, cardioIds, volOpts)
+  const aggPrev = prev ? aggregateByExercise(sessions.filter((s) => inPeriod(s, prev)), cardioIds, volOpts) : null
 
   lines.push('Per gerakan:')
   let idx = 1

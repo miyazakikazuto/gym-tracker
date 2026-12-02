@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useData } from '../context/DataContext'
-import { volumeOf, todayKey, addDays, mondayOf, MONTHS } from '../lib/date'
+import { volumeOf, latestBodyweightKg, todayKey, addDays, mondayOf, MONTHS } from '../lib/date'
 import { fmtNumber, getExerciseName, exerciseIsDuration } from '../lib/helpers'
 import { isRehabSession } from '../lib/rehab'
 import { SBD_LIFTS, isSbdExercise } from '../lib/sbd'
@@ -34,6 +34,10 @@ export default function Progress() {
   const today = todayKey()
   const rehabMode = settings.rehabMode === true
   const visibleSessions = rehabMode ? sessions : sessions.filter((s) => !isRehabSession(s, exercises))
+  // Volume gerakan bodyweight (Pull-Up/Chin-Up/Dips/Push-Up) pakai berat badan
+  // terakhir dari log — bukan 0 kg.
+  const bwKg = latestBodyweightKg(bodyweights)
+  const volOpts = { exercises, bodyweightKg: bwKg }
 
   const weekOpts = useMemo(() => listWeekOptions(visibleSessions, today), [visibleSessions, today])
   const monthOpts = useMemo(() => listMonthOptions(visibleSessions, today), [visibleSessions, today])
@@ -67,7 +71,7 @@ export default function Progress() {
     let vol = 0
     for (const s of visibleSessions) {
       if (s.endedAt === null) continue
-      if (s.date >= start && s.date <= end) vol += volumeOf(s.sets)
+      if (s.date >= start && s.date <= end) vol += volumeOf(s.sets, volOpts)
     }
     return { start, end, vol }
   })
@@ -108,10 +112,10 @@ export default function Progress() {
       for (const set of s.sets) {
         const ex = exercises.find((e) => e.id === set.exerciseId)
         if (!ex || !MUSCLE_TRACKED.includes(ex.muscleGroup)) {
-          other += volumeOf([set])
+          other += volumeOf([set], volOpts)
           continue
         }
-        const v = volumeOf([set])
+        const v = volumeOf([set], volOpts)
         vol.set(ex.muscleGroup, (vol.get(ex.muscleGroup) ?? 0) + v)
         if (inclSecondary) {
           for (const f of secondaryFactorsFor(ex.name)) {
@@ -137,7 +141,7 @@ export default function Progress() {
     if (s.date < setsWeekStart || s.date > setsWeekEnd) continue
     setsWeekSessions += 1
     setsWeekSets += s.sets.length
-    setsWeekVolume += volumeOf(s.sets)
+    setsWeekVolume += volumeOf(s.sets, volOpts)
   }
 
   // Weekly best e1RM per exercise (8 minggu kalender terakhir)

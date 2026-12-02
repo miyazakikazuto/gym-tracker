@@ -1,11 +1,11 @@
 import { useData } from '../context/DataContext'
-import { volumeOf } from '../lib/date'
+import { volumeOf, latestBodyweightKg } from '../lib/date'
 import { fmtNumber } from '../lib/helpers'
 import { autoIntensityOf } from '../lib/autoreg'
 import type { Session } from '../types'
 
 export default function SessionRow({ s, onOpen }: { s: Session; onOpen: () => void }) {
-  const { settings } = useData()
+  const { settings, exercises, bodyweights } = useData()
   // Label siklus 5/3/1 ("[C6-S12] Upper — Deload") cuma tampil bila mode
   // 5/3/1 aktif — di mode autoregulasi disembunyikan, sama seperti di
   // halaman sesi.
@@ -14,7 +14,7 @@ export default function SessionRow({ s, onOpen }: { s: Session; onOpen: () => vo
     settings.autoRegMode !== true &&
     settings.rehabMode !== true &&
     !!(tm && (tm.squat > 0 || tm.bench > 0 || tm.deadlift > 0))
-  const vol = volumeOf(s.sets)
+  const vol = volumeOf(s.sets, { exercises, bodyweightKg: latestBodyweightKg(bodyweights) })
   const topKg = s.sets.reduce((m, x) => Math.max(m, x.weightKg), 0)
   const km = s.sets.reduce((m, x) => m + (x.distanceKm ?? 0), 0)
   const name = s.planName || 'Sesi bebas'

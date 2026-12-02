@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useUid } from '../context/AuthContext'
 import { useData } from '../context/DataContext'
 import { updateSession, deleteSession, makeSetId } from '../lib/gymstore'
-import { formatHM, formatDMYWIB, parseKey, isNoonPlaceholder } from '../lib/date'
+import { formatHM, formatDMYWIB, parseKey, isNoonPlaceholder, latestBodyweightKg } from '../lib/date'
 import { getExerciseName, categoryKeysOfExercise, exerciseIsDuration, bestSetResult, fmtNumber, isCountedSession, normalizeRestSession, renumberExerciseSets, moveExerciseSets, toggleFlag } from '../lib/helpers'
 import { e1rm } from '../lib/e1rm'
 import { presetByName, presetByLooseName, stripSticker, isRestLoose } from '../lib/templates'
@@ -62,7 +62,7 @@ export default function Session() {
   const { id } = useParams<{ id: string }>()
   const uid = useUid()
   const navigate = useNavigate()
-  const { sessions, exercises, settings, ready, showToast } = useData()
+  const { sessions, exercises, bodyweights, settings, ready, showToast } = useData()
 
   const session = sessions.find((s) => s.id === id)
   const [note, setNote] = useState(session?.note ?? '')
@@ -780,7 +780,7 @@ export default function Session() {
           onClick={() => {
             if (!session) return
             const snapshot: typeof session = { ...session, sets: localSets }
-            const text = formatSessionForAI(snapshot, exercises, findPrevSessionsByExercise(sessions, snapshot))
+            const text = formatSessionForAI(snapshot, exercises, findPrevSessionsByExercise(sessions, snapshot), latestBodyweightKg(bodyweights))
             navigator.clipboard.writeText(text).then(
               () => showToast('Ringkasan disalin — tempel ke Claude'),
               () => showToast('Gagal menyalin — coba lagi', 'error'),
