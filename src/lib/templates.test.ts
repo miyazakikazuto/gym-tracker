@@ -76,6 +76,7 @@ describe('baseCategoryForPresetKey / typeForPresetExercise', () => {
     expect(typeForPresetExercise('Cable Crunch', 'Core')).toBe('reps')
     expect(typeForPresetExercise('Ab Wheel Rollout', 'Core')).toBe('reps')
     expect(typeForPresetExercise('Pallof Press', 'Core')).toBe('reps')
+    expect(typeForPresetExercise('Goblet Squat', 'Kaki')).toBe('reps')
   })
 })
 

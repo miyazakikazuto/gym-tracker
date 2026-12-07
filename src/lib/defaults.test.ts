@@ -43,6 +43,16 @@ describe('DEFAULT_EXERCISES', () => {
       extraCategories: ['easy'],
     })
   })
+  it('Goblet Squat ada untuk seed akun baru', () => {
+    const g = DEFAULT_EXERCISES.find((e) => e.name === 'Goblet Squat')
+    expect(g).toEqual({
+      name: 'Goblet Squat',
+      muscleGroup: 'Kaki',
+      equipment: 'Dumbbell',
+      category: 'leg',
+      extraCategories: ['easy'],
+    })
+  })
   it('Core tambahan ada untuk seed akun baru', () => {
     expect(DEFAULT_EXERCISES.find((e) => e.name === 'Cable Crunch')).toEqual({
       name: 'Cable Crunch',

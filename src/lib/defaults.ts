@@ -29,6 +29,7 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   { name: 'Sumo deadlift', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg', extraCategories: ['pull'] },
   { name: 'Cable Hip Abduction', muscleGroup: 'Kaki', equipment: 'Kabel', category: 'leg', extraCategories: ['push', 'easy'] },
   { name: 'Wall Sit', muscleGroup: 'Kaki', equipment: 'Bodyweight', category: 'leg', extraCategories: ['easy'], type: 'duration' },
+  { name: 'Goblet Squat', muscleGroup: 'Kaki', equipment: 'Dumbbell', category: 'leg', extraCategories: ['easy'] },
 
   // ===== PUSH =====
   { name: 'Lateral Raise Cable', muscleGroup: 'Bahu', equipment: 'Kabel', category: 'push' },

@@ -31,6 +31,7 @@ export const PLAN_PRESETS: PlanPreset[] = [
       { name: 'Abductor', muscleGroup: 'Kaki', equipment: 'Machine' },
       { name: 'Adductor', muscleGroup: 'Kaki', equipment: 'Machine' },
       { name: 'Wall Sit', muscleGroup: 'Kaki', equipment: 'Bodyweight' },
+      { name: 'Goblet Squat', muscleGroup: 'Kaki', equipment: 'Dumbbell' },
     ],
   },
   {
