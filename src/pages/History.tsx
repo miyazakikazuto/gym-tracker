@@ -151,6 +151,9 @@ export default function History() {
           undefined,
           false,
         )
+        // Default Sedang — sama seperti Beranda — supaya badge intensitas tampil.
+        // Tanpa ini sesi dari Riwayat tidak punya intensity dan badge-nya hilang.
+        payload.intensity = 'medium'
       } else {
         const ex = computeExcludedTypes(settings)
         const before = sessions.filter((x) => x.endedAt !== null && !x.isExtra && (x.date < selKey || (x.date === selKey && x.startedAt < startAt)))

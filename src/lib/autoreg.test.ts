@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { AUTO_INTENSITIES, autoIntensityOf, autoPrefillWeight } from './autoreg'
+import { AUTO_INTENSITIES, autoIntensityOf, autoPrefillWeight, intensityForRpe } from './autoreg'
 
 describe('AUTO_INTENSITIES', () => {
   it('tiga pilihan: Ringan / Sedang / Berat', () => {
@@ -17,6 +17,24 @@ describe('autoIntensityOf', () => {
     expect(autoIntensityOf('light').label).toBe('Ringan')
     expect(autoIntensityOf('medium').label).toBe('Sedang')
     expect(autoIntensityOf('heavy').label).toBe('Berat')
+  })
+})
+
+describe('intensityForRpe', () => {
+  it('6 → Ringan, 7–8 → Sedang, 9–10 → Berat', () => {
+    expect(intensityForRpe(6)?.key).toBe('light')
+    expect(intensityForRpe(7)?.key).toBe('medium')
+    expect(intensityForRpe(8)?.key).toBe('medium')
+    expect(intensityForRpe(9)?.key).toBe('heavy')
+    expect(intensityForRpe(10)?.key).toBe('heavy')
+  })
+  it('label + pita RPE cocok dengan opsi autoregulasi', () => {
+    expect(intensityForRpe(6)).toMatchObject({ label: 'Ringan', rpe: 'RPE 6' })
+    expect(intensityForRpe(7)).toMatchObject({ label: 'Sedang', rpe: 'RPE 7–8' })
+    expect(intensityForRpe(9)).toMatchObject({ label: 'Berat', rpe: 'RPE 8–9' })
+  })
+  it('1–5 di bawah pita autoregulasi → null', () => {
+    for (const v of [1, 2, 3, 4, 5]) expect(intensityForRpe(v)).toBeNull()
   })
 })
 

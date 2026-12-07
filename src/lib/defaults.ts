@@ -26,8 +26,11 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   { name: 'Hip Thrust', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg' },
   { name: 'Calf Raise', muscleGroup: 'Kaki', equipment: 'Machine', category: 'leg', extraCategories: ['easy', 'push'] },
   { name: 'Barbell Squat', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg', extraCategories: ['pull'] },
+  { name: 'Front Squat', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg' },
   { name: 'Sumo deadlift', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg', extraCategories: ['pull'] },
   { name: 'Cable Hip Abduction', muscleGroup: 'Kaki', equipment: 'Kabel', category: 'leg', extraCategories: ['push', 'easy'] },
+  { name: 'Wall Sit', muscleGroup: 'Kaki', equipment: 'Bodyweight', category: 'leg', extraCategories: ['easy'], type: 'duration' },
+  { name: 'Goblet Squat', muscleGroup: 'Kaki', equipment: 'Dumbbell', category: 'leg', extraCategories: ['easy'] },
 
   // ===== PUSH =====
   { name: 'Lateral Raise Cable', muscleGroup: 'Bahu', equipment: 'Kabel', category: 'push' },
@@ -43,6 +46,8 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   { name: 'Tricep Pushdown', muscleGroup: 'Trisep', equipment: 'Kabel', category: 'push', extraCategories: ['easy'] },
   { name: 'Overhead Tricep Extension', muscleGroup: 'Trisep', equipment: 'Dumbbell', category: 'push', extraCategories: ['easy'] },
   { name: 'Zottman Curl', muscleGroup: 'Bisep', equipment: 'Dumbbell', category: 'push', extraCategories: ['easy'] },
+  { name: 'Chest Dips', muscleGroup: 'Dada', equipment: 'Bodyweight', category: 'push', extraCategories: ['easy'] },
+  { name: 'Tricep Dips', muscleGroup: 'Trisep', equipment: 'Bodyweight', category: 'push', extraCategories: ['easy'] },
 
   // ===== PULL =====
   { name: 'Single DB row', muscleGroup: 'Punggung', equipment: 'Dumbbell', category: 'pull' },
@@ -64,7 +69,6 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   { name: 'Farmer hold', muscleGroup: 'Forearm', equipment: 'Dumbbell', category: 'pull', extraCategories: ['easy'], type: 'duration' },
 
   // ===== REHAB (unilateral kanan + isometrik — tangan kiri rest) =====
-  { name: 'Isometrik Quad 60°', muscleGroup: 'Kaki', equipment: 'Machine', category: 'leg', type: 'duration' },
   { name: 'Single-Arm DB Press Kanan', muscleGroup: 'Dada', equipment: 'Dumbbell', category: 'push' },
   { name: 'Single-Arm Cable Row Kanan', muscleGroup: 'Punggung', equipment: 'Kabel', category: 'pull' },
   { name: 'Single-Arm Lateral Raise Kanan', muscleGroup: 'Bahu', equipment: 'Dumbbell', category: 'push' },
@@ -82,6 +86,10 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   { name: 'Hanging Leg Raise', muscleGroup: 'Core', equipment: 'Bodyweight', category: 'easy' },
   { name: 'Russian Twist', muscleGroup: 'Core', equipment: 'Dumbbell', category: 'easy' },
   { name: 'Dead Bug', muscleGroup: 'Core', equipment: 'Bodyweight', category: 'easy' },
+  { name: 'Cable Crunch', muscleGroup: 'Core', equipment: 'Kabel', category: 'easy' },
+  { name: 'Ab Wheel Rollout', muscleGroup: 'Core', equipment: 'Bodyweight', category: 'easy' },
+  { name: 'Side Plank', muscleGroup: 'Core', equipment: 'Bodyweight', category: 'easy', type: 'duration' },
+  { name: 'Pallof Press', muscleGroup: 'Core', equipment: 'Kabel', category: 'easy' },
 
   // ===== CARDIO =====
   { name: 'Treadmill', muscleGroup: 'Cardio', equipment: 'Bodyweight', category: 'cardio', type: 'duration' },

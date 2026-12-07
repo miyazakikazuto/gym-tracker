@@ -28,8 +28,11 @@ export const PLAN_PRESETS: PlanPreset[] = [
       { name: 'Hip Thrust', muscleGroup: 'Kaki', equipment: 'Barbell' },
       { name: 'Calf Raise', muscleGroup: 'Kaki', equipment: 'Machine' },
       { name: 'Barbell Squat', muscleGroup: 'Kaki', equipment: 'Barbell' },
+      { name: 'Front Squat', muscleGroup: 'Kaki', equipment: 'Barbell' },
       { name: 'Abductor', muscleGroup: 'Kaki', equipment: 'Machine' },
       { name: 'Adductor', muscleGroup: 'Kaki', equipment: 'Machine' },
+      { name: 'Wall Sit', muscleGroup: 'Kaki', equipment: 'Bodyweight' },
+      { name: 'Goblet Squat', muscleGroup: 'Kaki', equipment: 'Dumbbell' },
     ],
   },
   {
@@ -45,6 +48,8 @@ export const PLAN_PRESETS: PlanPreset[] = [
       { name: 'Hammer Curl', muscleGroup: 'Bisep', equipment: 'Dumbbell' },
       { name: 'Tricep Pushdown', muscleGroup: 'Trisep', equipment: 'Kabel' },
       { name: 'Overhead Tricep Extension', muscleGroup: 'Trisep', equipment: 'Dumbbell' },
+      { name: 'Chest Dips', muscleGroup: 'Dada', equipment: 'Bodyweight' },
+      { name: 'Tricep Dips', muscleGroup: 'Trisep', equipment: 'Bodyweight' },
       { name: 'Pec Fly (Machine)', muscleGroup: 'Dada', equipment: 'Machine' },
     ],
   },
@@ -80,6 +85,10 @@ export const PLAN_PRESETS: PlanPreset[] = [
       { name: 'Hanging Leg Raise', muscleGroup: 'Core', equipment: 'Bodyweight' },
       { name: 'Russian Twist', muscleGroup: 'Core', equipment: 'Dumbbell' },
       { name: 'Dead Bug', muscleGroup: 'Core', equipment: 'Bodyweight' },
+      { name: 'Cable Crunch', muscleGroup: 'Core', equipment: 'Kabel' },
+      { name: 'Ab Wheel Rollout', muscleGroup: 'Core', equipment: 'Bodyweight' },
+      { name: 'Side Plank', muscleGroup: 'Core', equipment: 'Bodyweight' },
+      { name: 'Pallof Press', muscleGroup: 'Core', equipment: 'Kabel' },
     ],
   },
   {
@@ -109,7 +118,6 @@ export const PLAN_PRESETS: PlanPreset[] = [
     shortLabel: 'ISO',
     dotColor: '#7ee787',
     exercises: [
-      { name: 'Isometrik Quad 60°', muscleGroup: 'Kaki', equipment: 'Machine' },
       { name: 'Leg Extension Unilateral', muscleGroup: 'Kaki', equipment: 'Machine' },
       { name: 'Adductor', muscleGroup: 'Kaki', equipment: 'Machine' },
       { name: 'Abductor', muscleGroup: 'Kaki', equipment: 'Machine' },
@@ -168,12 +176,12 @@ export function baseCategoryForPresetKey(key: string, muscleGroup: string): stri
   return MUSCLE_TO_BASE[muscleGroup] ?? 'leg'
 }
 
-// Isometrik/hold/plank + seluruh cardio dicatat durasi, sisanya reps.
+// Isometrik/hold/plank/wall sit + seluruh cardio dicatat durasi, sisanya reps.
 // 'hang' sengaja TIDAK dipakai generik: 'Hanging Leg Raise' itu reps,
 // bukan hold — yang durasi hanya 'Dead Hang' (ditulis eksplisit).
 export function typeForPresetExercise(name: string, muscleGroup: string): 'reps' | 'duration' {
   if (muscleGroup === 'Cardio') return 'duration'
-  return /iso|isometr|hold|plank|dead hang/i.test(name) ? 'duration' : 'reps'
+  return /iso|isometr|hold|plank|dead hang|wall sit/i.test(name) ? 'duration' : 'reps'
 }
 
 // Nama lama (sebelum rename 23 Nov 2026) → key preset. Key TIDAK berubah

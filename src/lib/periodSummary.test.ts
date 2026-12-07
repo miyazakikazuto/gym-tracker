@@ -21,6 +21,7 @@ import type { Bodyweight, Exercise, Session } from '../types'
 const exercises: Exercise[] = [
   { id: 'squat', name: 'Squat', muscleGroup: 'Kaki', equipment: 'Barbell' },
   { id: 'bench', name: 'Bench Press', muscleGroup: 'Dada', equipment: 'Barbell' },
+  { id: 'pu', name: 'Pull-Up', muscleGroup: 'Punggung', equipment: 'Bodyweight' },
   { id: 'tread', name: 'Treadmill', muscleGroup: 'Cardio', equipment: 'Machine' },
 ]
 
@@ -231,6 +232,16 @@ describe('formatPeriodForAI', () => {
     const s = mkSession('a', '2026-08-25', [{ id: 'x', exerciseId: 'squat', setNumber: 1, weightKg: 100, reps: 5 }])
     const out = formatPeriodForAI({ sessions: [s], exercises, bodyweights: bw, window: WIN })
     expect(out).toContain('Berat badan: 71 → 70,2 kg')
+  })
+
+  it('volume bodyweight: Pull-Up pakai berat badan terakhir', () => {
+    const bw: Bodyweight[] = [{ id: '2026-08-24', date: '2026-08-24', kg: 56 }]
+    const s = mkSession('a', '2026-08-25', [
+      { id: 'x', exerciseId: 'pu', setNumber: 1, weightKg: 5, reps: 4 }, // (56 + 5) × 4 = 244
+    ])
+    const out = formatPeriodForAI({ sessions: [s], exercises, bodyweights: bw, window: WIN })
+    expect(out).toContain('244 kg volume')
+    expect(out).toContain('- Punggung: 244 kg')
   })
 })
 

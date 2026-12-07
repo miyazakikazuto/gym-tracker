@@ -43,6 +43,17 @@ export function autoIntensityOf(key: AutoIntensity): AutoIntensityOption {
   return AUTO_INTENSITIES.find((o) => o.key === key) ?? AUTO_INTENSITIES[1]
 }
 
+/** Intensitas autoregulasi yang cocok dengan nilai RPE sesi, atau null bila
+ *  di bawah pita autoregulasi (RPE 1–5). RPE 8 masuk Sedang (pita 7–8);
+ *  Berat mulai dari 9 — meski label pitanya tertulis RPE 8–9, angka 8
+ *  sudah tercakup di Sedang. */
+export function intensityForRpe(rpe: number): AutoIntensityOption | null {
+  if (rpe === 6) return AUTO_INTENSITIES[0]
+  if (rpe === 7 || rpe === 8) return AUTO_INTENSITIES[1]
+  if (rpe === 9 || rpe === 10) return AUTO_INTENSITIES[2]
+  return null
+}
+
 /** Beban awal dari set terbaik sebelumnya, dibulatkan ke 0,5 kg terdekat. */
 export function autoPrefillWeight(bestKg: number, intensity: AutoIntensity): number {
   if (!(bestKg > 0)) return 0

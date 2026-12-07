@@ -53,6 +53,8 @@ describe('secondaryFactorsFor', () => {
   })
   it('push patterns: dips, fly, overhead press', () => {
     expect(secondaryFactorsFor('dips')).toEqual(expect.arrayContaining([{ group: 'Dada', factor: 0.5 }]))
+    expect(secondaryFactorsFor('tricep dips')).toEqual([{ group: 'Dada', factor: 0.5 }, { group: 'Bahu', factor: 0.2 }])
+    expect(secondaryFactorsFor('chest dips')).toEqual([{ group: 'Trisep', factor: 0.5 }, { group: 'Bahu', factor: 0.2 }])
     expect(secondaryFactorsFor('overhead press')).toEqual([{ group: 'Trisep', factor: 0.5 }, { group: 'Dada', factor: 0.2 }])
   })
 })

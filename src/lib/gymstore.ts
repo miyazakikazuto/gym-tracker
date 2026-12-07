@@ -84,7 +84,7 @@ export async function createExercise(uid: string, data: Omit<Exercise, 'id'>) {
 }
 
 // Sinkronisasi gerakan preset ke library (sekali jalan per akun lama):
-// preset baru (mis. Jalan Kaki, Isometrik Quad) tidak masuk akun lama lewat
+// preset baru (mis. Jalan Kaki) tidak masuk akun lama lewat
 // seed (seed hanya akun kosong) maupun templatePlan (bypass bila plan sudah
 // ada). Fungsi ini membuat yang HILANG saja via 1 batch — tidak pernah
 // menghapus/mengubah yang sudah ada. Return jumlah yang dibuat.

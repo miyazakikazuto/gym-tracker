@@ -4,6 +4,7 @@ import type { Exercise, Session } from '../types'
 
 const exercises: Exercise[] = [
   { id: 'bench', name: 'Bench Press', muscleGroup: 'Dada', equipment: 'Barbell' },
+  { id: 'pu', name: 'Pull-Up', muscleGroup: 'Punggung', equipment: 'Bodyweight' },
   { id: 'plank', name: 'Plank', muscleGroup: 'Core', equipment: 'Bodyweight', type: 'duration' },
   { id: 'tread', name: 'Treadmill', muscleGroup: 'Cardio', equipment: 'Machine' },
 ]
@@ -57,6 +58,16 @@ describe('formatSessionForAI', () => {
       sets: [{ id: 'a', exerciseId: 'bench', setNumber: 1, weightKg: 0, reps: 12 }],
     })
     expect(formatSessionForAI(s, exercises)).toContain('Bench Press — BW×12')
+  })
+
+  it('volume Pull-Up pakai berat badan bila bodyweightKg diisi', () => {
+    const s = mkSession({
+      sets: [{ id: 'a', exerciseId: 'pu', setNumber: 1, weightKg: 5, reps: 4 }],
+    })
+    // (56 + 5) × 4 = 244
+    expect(formatSessionForAI(s, exercises, new Map(), 56)).toContain('vol 244 kg')
+    // tanpa berat badan → perilaku lama
+    expect(formatSessionForAI(s, exercises)).toContain('vol 20 kg')
   })
 
   it('sesi lupa ditutup (23 jam) → cap 300 menit + tandai', () => {

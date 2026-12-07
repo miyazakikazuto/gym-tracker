@@ -80,9 +80,32 @@ export function formatDMYInput(key: string): string {
 }
 
 // volume helpers
-export function volumeOf(sets: { weightKg: number; reps: number; durationSec?: number }[]): number {
-  return sets.reduce(
-    (acc, s) => acc + s.weightKg * (s.durationSec != null ? s.durationSec / 60 : s.reps),
-    0,
-  )
+// Faktor berat badan untuk volume gerakan bodyweight (disetujui Miya 2 Des 2026):
+// Pull-Up/Chin-Up/Dips mengangkat ~100% berat badan, Push-Up ~64% (kaki masih
+// napak di lantai). Gerakan lain — termasuk hold isometrik (Plank, Wall Sit,
+// Dead Hang) dan cardio — faktor 0, volumenya tetap dari beban yang diisi
+// per set. Cardio tidak ikut.
+export function bodyweightFactorFor(name: string): number {
+  if (/push-up/i.test(name)) return 0.64
+  if (/pull-up|chin-up|dips/i.test(name)) return 1
+  return 0
+}
+
+// Berat badan terakhir dari log (tanggal terbesar). 0 bila belum ada entri —
+// volume bodyweight ikut 0, sama seperti sebelum fitur ini.
+export function latestBodyweightKg(bodyweights: { date: string; kg: number }[]): number {
+  if (bodyweights.length === 0) return 0
+  return bodyweights.reduce((a, b) => (b.date >= a.date ? b : a)).kg
+}
+
+export function volumeOf(
+  sets: { weightKg: number; reps: number; durationSec?: number; exerciseId?: string }[],
+  opts?: { exercises?: { id: string; name: string }[]; bodyweightKg?: number },
+): number {
+  const exById = opts?.exercises ? new Map(opts.exercises.map((e) => [e.id, e.name])) : undefined
+  const bw = opts?.bodyweightKg ?? 0
+  return sets.reduce((acc, s) => {
+    const extra = exById && s.exerciseId && bw > 0 ? bodyweightFactorFor(exById.get(s.exerciseId) ?? '') * bw : 0
+    return acc + (s.weightKg + extra) * (s.durationSec != null ? s.durationSec / 60 : s.reps)
+  }, 0)
 }

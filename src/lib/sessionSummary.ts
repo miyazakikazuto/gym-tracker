@@ -93,6 +93,7 @@ export function formatSessionForAI(
   session: Session,
   exercises: Exercise[],
   prevByExercise: Map<string, Session> = new Map(),
+  bodyweightKg = 0,
 ): string {
   const lines: string[] = []
 
@@ -116,7 +117,7 @@ export function formatSessionForAI(
     const name = getExerciseName(exercises, exId)
     const parts: string[] = [formatSetList(sets, isDuration, isCardio)]
 
-    const vol = volumeOf(sets)
+    const vol = volumeOf(sets, { exercises, bodyweightKg })
     if (vol > 0) parts.push(`vol ${fmtNumber(Math.round(vol))} kg`)
     // e1RM Epley hanya valid untuk set beban×reps — hold isometrik (durasi)
     // tidak bisa diestimasi 1RM, jadi dilewati agar tidak menyesatkan.
