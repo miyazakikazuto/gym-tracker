@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useData } from '../context/DataContext'
-import { volumeOf, latestBodyweightKg, todayKey, addDays, mondayOf, MONTHS } from '../lib/date'
+import { volumeOf, latestBodyweightKg, todayKey, addDays, mondayOf, weeksOfMonth, MONTHS } from '../lib/date'
 import { fmtNumber, getExerciseName, exerciseIsDuration } from '../lib/helpers'
 import { isRehabSession } from '../lib/rehab'
 import { SBD_LIFTS, isSbdExercise } from '../lib/sbd'
@@ -64,10 +64,14 @@ export default function Progress() {
   const [inclSecondary, setInclSecondary] = useState(true)
   // Tab kartu Set per Otot: 'avg' = rata-rata 4 minggu vs target, 'week' = set minggu ini
   const [muscleSetsTab, setMuscleSetsTab] = useState<'avg' | 'week'>('avg')
-  const weeks = [3, 2, 1, 0].map((w) => {
-    const k = w + volPage * 4
-    const start = addDays(mondayOf(today), -k * 7)
-    const end = addDays(start, 6)
+  // Halaman volume = satu bulan kalender murni (volPage 0 = bulan berjalan).
+  // Bar tetap mingguan (Senin–Minggu), tapi minggu yang nyebrang batas bulan
+  // ikut bulan tempat mayoritas harinya (weeksOfMonth) — jadi tidak ada lagi
+  // halaman "Nov–Des" yang campur dua bulan.
+  const volMonth = monthOpts[volPage] ?? monthWindow(today)
+  const volMonthLabel = monthOpts[volPage]?.label
+    ?? `${MONTHS[Number(volMonth.start.slice(5, 7)) - 1]} ${volMonth.start.slice(0, 4)}`
+  const weeks = weeksOfMonth(volMonth.start, volMonth.end).map(({ start, end }) => {
     let vol = 0
     for (const s of visibleSessions) {
       if (s.endedAt === null) continue
@@ -83,14 +87,7 @@ export default function Progress() {
   const pageSets = visibleSessions
     .filter((s) => s.endedAt !== null && weeks.some((w) => s.date >= w.start && s.date <= w.end))
     .reduce((acc, s) => acc + s.sets.length, 0)
-  const pageLabel = (() => {
-    const [y1, m1] = weeks[0].start.split('-')
-    const [y2, m2] = weeks[3].end.split('-')
-    const a = MONTHS[Number(m1) - 1]
-    const b = MONTHS[Number(m2) - 1]
-    if (y1 === y2) return m1 === m2 ? `${a} ${y1}` : `${a}–${b} ${y1}`
-    return `${a} ${y1}–${b} ${y2}`
-  })()
+  const pageLabel = volMonthLabel
   const weekLabel = (start: string, end: string) =>
     start.slice(8, 10) + '/' + start.slice(5, 7) + '–' + end.slice(8, 10) + '/' + end.slice(5, 7)
 
@@ -339,7 +336,7 @@ export default function Progress() {
         <div className="row spread" style={{ alignItems: 'center' }}>
           <div className="card-title">Volume per minggu (kg)</div>
           <div className="row" style={{ gap: 6, alignItems: 'center' }}>
-            <button className="btn sm ghost" onClick={() => setVolPage((p) => p + 1)}>‹</button>
+            <button className="btn sm ghost" disabled={volPage >= monthOpts.length - 1} onClick={() => setVolPage((p) => p + 1)}>‹</button>
             <span className="small muted">{pageLabel}</span>
             <button className="btn sm ghost" disabled={volPage === 0} onClick={() => setVolPage((p) => Math.max(0, p - 1))}>›</button>
           </div>
