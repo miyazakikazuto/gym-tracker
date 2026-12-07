@@ -84,6 +84,10 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   { name: 'Hanging Leg Raise', muscleGroup: 'Core', equipment: 'Bodyweight', category: 'easy' },
   { name: 'Russian Twist', muscleGroup: 'Core', equipment: 'Dumbbell', category: 'easy' },
   { name: 'Dead Bug', muscleGroup: 'Core', equipment: 'Bodyweight', category: 'easy' },
+  { name: 'Cable Crunch', muscleGroup: 'Core', equipment: 'Kabel', category: 'easy' },
+  { name: 'Ab Wheel Rollout', muscleGroup: 'Core', equipment: 'Bodyweight', category: 'easy' },
+  { name: 'Side Plank', muscleGroup: 'Core', equipment: 'Bodyweight', category: 'easy', type: 'duration' },
+  { name: 'Pallof Press', muscleGroup: 'Core', equipment: 'Kabel', category: 'easy' },
 
   // ===== CARDIO =====
   { name: 'Treadmill', muscleGroup: 'Cardio', equipment: 'Bodyweight', category: 'cardio', type: 'duration' },

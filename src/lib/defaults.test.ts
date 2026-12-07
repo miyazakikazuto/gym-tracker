@@ -43,4 +43,31 @@ describe('DEFAULT_EXERCISES', () => {
       extraCategories: ['easy'],
     })
   })
+  it('Core tambahan ada untuk seed akun baru', () => {
+    expect(DEFAULT_EXERCISES.find((e) => e.name === 'Cable Crunch')).toEqual({
+      name: 'Cable Crunch',
+      muscleGroup: 'Core',
+      equipment: 'Kabel',
+      category: 'easy',
+    })
+    expect(DEFAULT_EXERCISES.find((e) => e.name === 'Ab Wheel Rollout')).toEqual({
+      name: 'Ab Wheel Rollout',
+      muscleGroup: 'Core',
+      equipment: 'Bodyweight',
+      category: 'easy',
+    })
+    expect(DEFAULT_EXERCISES.find((e) => e.name === 'Side Plank')).toEqual({
+      name: 'Side Plank',
+      muscleGroup: 'Core',
+      equipment: 'Bodyweight',
+      category: 'easy',
+      type: 'duration',
+    })
+    expect(DEFAULT_EXERCISES.find((e) => e.name === 'Pallof Press')).toEqual({
+      name: 'Pallof Press',
+      muscleGroup: 'Core',
+      equipment: 'Kabel',
+      category: 'easy',
+    })
+  })
 })

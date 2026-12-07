@@ -83,6 +83,10 @@ export const PLAN_PRESETS: PlanPreset[] = [
       { name: 'Hanging Leg Raise', muscleGroup: 'Core', equipment: 'Bodyweight' },
       { name: 'Russian Twist', muscleGroup: 'Core', equipment: 'Dumbbell' },
       { name: 'Dead Bug', muscleGroup: 'Core', equipment: 'Bodyweight' },
+      { name: 'Cable Crunch', muscleGroup: 'Core', equipment: 'Kabel' },
+      { name: 'Ab Wheel Rollout', muscleGroup: 'Core', equipment: 'Bodyweight' },
+      { name: 'Side Plank', muscleGroup: 'Core', equipment: 'Bodyweight' },
+      { name: 'Pallof Press', muscleGroup: 'Core', equipment: 'Kabel' },
     ],
   },
   {

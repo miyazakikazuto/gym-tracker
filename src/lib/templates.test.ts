@@ -69,9 +69,13 @@ describe('baseCategoryForPresetKey / typeForPresetExercise', () => {
     expect(typeForPresetExercise('Treadmill', 'Cardio')).toBe('duration')
     expect(typeForPresetExercise('Leg Curl', 'Kaki')).toBe('reps')
     expect(typeForPresetExercise('Plank', 'Core')).toBe('duration')
+    expect(typeForPresetExercise('Side Plank', 'Core')).toBe('duration')
     expect(typeForPresetExercise('Dead Hang', 'Forearm')).toBe('duration')
     expect(typeForPresetExercise('Wall Sit', 'Kaki')).toBe('duration')
     expect(typeForPresetExercise('Hanging Leg Raise', 'Core')).toBe('reps')
+    expect(typeForPresetExercise('Cable Crunch', 'Core')).toBe('reps')
+    expect(typeForPresetExercise('Ab Wheel Rollout', 'Core')).toBe('reps')
+    expect(typeForPresetExercise('Pallof Press', 'Core')).toBe('reps')
   })
 })
 
