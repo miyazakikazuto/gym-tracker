@@ -24,6 +24,7 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   { name: 'Leg Curl', muscleGroup: 'Kaki', equipment: 'Machine', category: 'leg' },
   { name: 'Leg Extension Unilateral', muscleGroup: 'Kaki', equipment: 'Machine', category: 'leg' },
   { name: 'Hip Thrust', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg' },
+  { name: 'Glute Bridge', muscleGroup: 'Kaki', equipment: 'Bodyweight', category: 'leg', extraCategories: ['easy'] },
   { name: 'Calf Raise', muscleGroup: 'Kaki', equipment: 'Machine', category: 'leg', extraCategories: ['easy', 'push'] },
   { name: 'Barbell Squat', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg', extraCategories: ['pull'] },
   { name: 'Front Squat', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg' },

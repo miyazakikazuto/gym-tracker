@@ -62,6 +62,16 @@ describe('DEFAULT_EXERCISES', () => {
       category: 'leg',
     })
   })
+  it('Glute Bridge ada untuk seed akun baru', () => {
+    const g = DEFAULT_EXERCISES.find((e) => e.name === 'Glute Bridge')
+    expect(g).toEqual({
+      name: 'Glute Bridge',
+      muscleGroup: 'Kaki',
+      equipment: 'Bodyweight',
+      category: 'leg',
+      extraCategories: ['easy'],
+    })
+  })
   it('Core tambahan ada untuk seed akun baru', () => {
     expect(DEFAULT_EXERCISES.find((e) => e.name === 'Cable Crunch')).toEqual({
       name: 'Cable Crunch',

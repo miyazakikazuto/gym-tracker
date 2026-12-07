@@ -26,6 +26,7 @@ export const PLAN_PRESETS: PlanPreset[] = [
       // Hip Thrust = pengganti Leg Curl.
       { name: 'Leg Press', muscleGroup: 'Kaki', equipment: 'Machine' },
       { name: 'Hip Thrust', muscleGroup: 'Kaki', equipment: 'Barbell' },
+      { name: 'Glute Bridge', muscleGroup: 'Kaki', equipment: 'Bodyweight' },
       { name: 'Calf Raise', muscleGroup: 'Kaki', equipment: 'Machine' },
       { name: 'Barbell Squat', muscleGroup: 'Kaki', equipment: 'Barbell' },
       { name: 'Front Squat', muscleGroup: 'Kaki', equipment: 'Barbell' },
