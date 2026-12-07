@@ -28,6 +28,7 @@ export const PLAN_PRESETS: PlanPreset[] = [
       { name: 'Hip Thrust', muscleGroup: 'Kaki', equipment: 'Barbell' },
       { name: 'Calf Raise', muscleGroup: 'Kaki', equipment: 'Machine' },
       { name: 'Barbell Squat', muscleGroup: 'Kaki', equipment: 'Barbell' },
+      { name: 'Front Squat', muscleGroup: 'Kaki', equipment: 'Barbell' },
       { name: 'Abductor', muscleGroup: 'Kaki', equipment: 'Machine' },
       { name: 'Adductor', muscleGroup: 'Kaki', equipment: 'Machine' },
       { name: 'Wall Sit', muscleGroup: 'Kaki', equipment: 'Bodyweight' },

@@ -26,6 +26,7 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   { name: 'Hip Thrust', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg' },
   { name: 'Calf Raise', muscleGroup: 'Kaki', equipment: 'Machine', category: 'leg', extraCategories: ['easy', 'push'] },
   { name: 'Barbell Squat', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg', extraCategories: ['pull'] },
+  { name: 'Front Squat', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg' },
   { name: 'Sumo deadlift', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg', extraCategories: ['pull'] },
   { name: 'Cable Hip Abduction', muscleGroup: 'Kaki', equipment: 'Kabel', category: 'leg', extraCategories: ['push', 'easy'] },
   { name: 'Wall Sit', muscleGroup: 'Kaki', equipment: 'Bodyweight', category: 'leg', extraCategories: ['easy'], type: 'duration' },

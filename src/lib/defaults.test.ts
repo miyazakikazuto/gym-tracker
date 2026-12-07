@@ -53,6 +53,15 @@ describe('DEFAULT_EXERCISES', () => {
       extraCategories: ['easy'],
     })
   })
+  it('Front Squat ada untuk seed akun baru', () => {
+    const f = DEFAULT_EXERCISES.find((e) => e.name === 'Front Squat')
+    expect(f).toEqual({
+      name: 'Front Squat',
+      muscleGroup: 'Kaki',
+      equipment: 'Barbell',
+      category: 'leg',
+    })
+  })
   it('Core tambahan ada untuk seed akun baru', () => {
     expect(DEFAULT_EXERCISES.find((e) => e.name === 'Cable Crunch')).toEqual({
       name: 'Cable Crunch',
