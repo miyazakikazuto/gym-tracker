@@ -79,6 +79,7 @@ describe('baseCategoryForPresetKey / typeForPresetExercise', () => {
     expect(typeForPresetExercise('Goblet Squat', 'Kaki')).toBe('reps')
     expect(typeForPresetExercise('Front Squat', 'Kaki')).toBe('reps')
     expect(typeForPresetExercise('Glute Bridge', 'Kaki')).toBe('reps')
+    expect(typeForPresetExercise('Support Hold', 'Trisep')).toBe('duration')
   })
 })
 

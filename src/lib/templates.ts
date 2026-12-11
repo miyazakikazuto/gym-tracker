@@ -51,6 +51,7 @@ export const PLAN_PRESETS: PlanPreset[] = [
       { name: 'Overhead Tricep Extension', muscleGroup: 'Trisep', equipment: 'Dumbbell' },
       { name: 'Chest Dips', muscleGroup: 'Dada', equipment: 'Bodyweight' },
       { name: 'Tricep Dips', muscleGroup: 'Trisep', equipment: 'Bodyweight' },
+      { name: 'Support Hold', muscleGroup: 'Trisep', equipment: 'Bodyweight' },
       { name: 'Pec Fly (Machine)', muscleGroup: 'Dada', equipment: 'Machine' },
     ],
   },

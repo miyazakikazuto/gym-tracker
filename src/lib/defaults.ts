@@ -49,6 +49,7 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   { name: 'Zottman Curl', muscleGroup: 'Bisep', equipment: 'Dumbbell', category: 'push', extraCategories: ['easy'] },
   { name: 'Chest Dips', muscleGroup: 'Dada', equipment: 'Bodyweight', category: 'push', extraCategories: ['easy'] },
   { name: 'Tricep Dips', muscleGroup: 'Trisep', equipment: 'Bodyweight', category: 'push', extraCategories: ['easy'] },
+  { name: 'Support Hold', muscleGroup: 'Trisep', equipment: 'Bodyweight', category: 'push', extraCategories: ['easy'], type: 'duration' },
 
   // ===== PULL =====
   { name: 'Single DB row', muscleGroup: 'Punggung', equipment: 'Dumbbell', category: 'pull' },

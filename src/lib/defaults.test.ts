@@ -72,6 +72,17 @@ describe('DEFAULT_EXERCISES', () => {
       extraCategories: ['easy'],
     })
   })
+  it('Support Hold ada untuk seed akun baru', () => {
+    const s = DEFAULT_EXERCISES.find((e) => e.name === 'Support Hold')
+    expect(s).toEqual({
+      name: 'Support Hold',
+      muscleGroup: 'Trisep',
+      equipment: 'Bodyweight',
+      category: 'push',
+      extraCategories: ['easy'],
+      type: 'duration',
+    })
+  })
   it('Core tambahan ada untuk seed akun baru', () => {
     expect(DEFAULT_EXERCISES.find((e) => e.name === 'Cable Crunch')).toEqual({
       name: 'Cable Crunch',
