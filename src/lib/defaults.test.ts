@@ -83,6 +83,16 @@ describe('DEFAULT_EXERCISES', () => {
       type: 'duration',
     })
   })
+  it('Ring Row ada untuk seed akun baru', () => {
+    const r = DEFAULT_EXERCISES.find((e) => e.name === 'Ring Row')
+    expect(r).toEqual({
+      name: 'Ring Row',
+      muscleGroup: 'Punggung',
+      equipment: 'Bodyweight',
+      category: 'pull',
+      extraCategories: ['easy'],
+    })
+  })
   it('Core tambahan ada untuk seed akun baru', () => {
     expect(DEFAULT_EXERCISES.find((e) => e.name === 'Cable Crunch')).toEqual({
       name: 'Cable Crunch',

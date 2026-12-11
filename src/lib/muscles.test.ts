@@ -34,6 +34,7 @@ describe('secondaryFactorsFor', () => {
     expect(secondaryFactorsFor('tricep pushdown')).toEqual([{ group: 'Forearm', factor: 0.2 }])
     expect(secondaryFactorsFor('leg extension')).toEqual([{ group: 'Core', factor: 0.1 }])
     expect(secondaryFactorsFor('calf raise')).toEqual([{ group: 'Core', factor: 0.1 }])
+    expect(secondaryFactorsFor('ring row')).toEqual([{ group: 'Bisep', factor: 0.4 }, { group: 'Forearm', factor: 0.2 }])
   })
   it('core: plank/crunch/twist/dead bug → [] (primer Core), hanging raise → Kaki 0.2', () => {
     expect(secondaryFactorsFor('plank')).toEqual([])

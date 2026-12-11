@@ -55,6 +55,7 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   { name: 'Single DB row', muscleGroup: 'Punggung', equipment: 'Dumbbell', category: 'pull' },
   { name: 'Hammer Curl', muscleGroup: 'Bisep', equipment: 'Dumbbell', category: 'pull' },
   { name: 'Barbell Row', muscleGroup: 'Punggung', equipment: 'Barbell', category: 'pull' },
+  { name: 'Ring Row', muscleGroup: 'Punggung', equipment: 'Bodyweight', category: 'pull', extraCategories: ['easy'] },
   { name: 'Face Pull', muscleGroup: 'Bahu', equipment: 'Kabel', category: 'pull' },
   { name: 'Single arm Lat pulldown', muscleGroup: 'Punggung', equipment: 'Kabel', category: 'pull' },
   { name: 'Seated Cable Row', muscleGroup: 'Punggung', equipment: 'Kabel', category: 'pull' },

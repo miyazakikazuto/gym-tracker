@@ -43,6 +43,7 @@ const TABLE: MuscleMapEntry[] = [
   { patterns: ['incline dumbbell row', 'incline db row', 'incline row', 'single db row', 'single arm row', 'one arm row', 'db row', 'dumbbell row'], secondary: [{ group: 'Bisep', factor: 0.4 }, { group: 'Forearm', factor: 0.2 }] },
   { patterns: ['cable row', 'seated row'], secondary: [{ group: 'Bisep', factor: 0.4 }, { group: 'Forearm', factor: 0.1 }] },
   { patterns: ['barbell row', 'bent over row', 'pendlay row', 't-bar row', 'tbar row'], secondary: [{ group: 'Bisep', factor: 0.4 }, { group: 'Forearm', factor: 0.2 }] },
+  { patterns: ['ring row'], secondary: [{ group: 'Bisep', factor: 0.4 }, { group: 'Forearm', factor: 0.2 }] },
 
   // ===== CORE =====
   // Diletakkan sebelum LEG: 'hanging leg raise' mengandung 'leg' tapi bukan

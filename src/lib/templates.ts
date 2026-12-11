@@ -66,6 +66,7 @@ export const PLAN_PRESETS: PlanPreset[] = [
       { name: 'Incline DB press', muscleGroup: 'Dada', equipment: 'Dumbbell' },
       { name: 'Lat Pulldown', muscleGroup: 'Punggung', equipment: 'Kabel' },
       { name: 'Barbell Row', muscleGroup: 'Punggung', equipment: 'Barbell' },
+      { name: 'Ring Row', muscleGroup: 'Punggung', equipment: 'Bodyweight' },
       { name: 'Seated Cable Row', muscleGroup: 'Punggung', equipment: 'Kabel' },
       { name: 'Face Pull', muscleGroup: 'Bahu', equipment: 'Kabel' },
     ],
