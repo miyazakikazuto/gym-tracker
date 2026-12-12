@@ -24,6 +24,7 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   { name: 'Leg Curl', muscleGroup: 'Kaki', equipment: 'Machine', category: 'leg' },
   { name: 'Leg Extension Unilateral', muscleGroup: 'Kaki', equipment: 'Machine', category: 'leg' },
   { name: 'Hip Thrust', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg' },
+  { name: 'Glute Bridge', muscleGroup: 'Kaki', equipment: 'Bodyweight', category: 'leg', extraCategories: ['easy'] },
   { name: 'Calf Raise', muscleGroup: 'Kaki', equipment: 'Machine', category: 'leg', extraCategories: ['easy', 'push'] },
   { name: 'Barbell Squat', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg', extraCategories: ['pull'] },
   { name: 'Front Squat', muscleGroup: 'Kaki', equipment: 'Barbell', category: 'leg' },
@@ -48,11 +49,13 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   { name: 'Zottman Curl', muscleGroup: 'Bisep', equipment: 'Dumbbell', category: 'push', extraCategories: ['easy'] },
   { name: 'Chest Dips', muscleGroup: 'Dada', equipment: 'Bodyweight', category: 'push', extraCategories: ['easy'] },
   { name: 'Tricep Dips', muscleGroup: 'Trisep', equipment: 'Bodyweight', category: 'push', extraCategories: ['easy'] },
+  { name: 'Support Hold', muscleGroup: 'Trisep', equipment: 'Bodyweight', category: 'push', extraCategories: ['easy'], type: 'duration' },
 
   // ===== PULL =====
   { name: 'Single DB row', muscleGroup: 'Punggung', equipment: 'Dumbbell', category: 'pull' },
   { name: 'Hammer Curl', muscleGroup: 'Bisep', equipment: 'Dumbbell', category: 'pull' },
   { name: 'Barbell Row', muscleGroup: 'Punggung', equipment: 'Barbell', category: 'pull' },
+  { name: 'Ring Row', muscleGroup: 'Punggung', equipment: 'Bodyweight', category: 'pull', extraCategories: ['easy'] },
   { name: 'Face Pull', muscleGroup: 'Bahu', equipment: 'Kabel', category: 'pull' },
   { name: 'Single arm Lat pulldown', muscleGroup: 'Punggung', equipment: 'Kabel', category: 'pull' },
   { name: 'Seated Cable Row', muscleGroup: 'Punggung', equipment: 'Kabel', category: 'pull' },

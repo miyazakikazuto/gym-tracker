@@ -26,6 +26,7 @@ export const PLAN_PRESETS: PlanPreset[] = [
       // Hip Thrust = pengganti Leg Curl.
       { name: 'Leg Press', muscleGroup: 'Kaki', equipment: 'Machine' },
       { name: 'Hip Thrust', muscleGroup: 'Kaki', equipment: 'Barbell' },
+      { name: 'Glute Bridge', muscleGroup: 'Kaki', equipment: 'Bodyweight' },
       { name: 'Calf Raise', muscleGroup: 'Kaki', equipment: 'Machine' },
       { name: 'Barbell Squat', muscleGroup: 'Kaki', equipment: 'Barbell' },
       { name: 'Front Squat', muscleGroup: 'Kaki', equipment: 'Barbell' },
@@ -50,6 +51,7 @@ export const PLAN_PRESETS: PlanPreset[] = [
       { name: 'Overhead Tricep Extension', muscleGroup: 'Trisep', equipment: 'Dumbbell' },
       { name: 'Chest Dips', muscleGroup: 'Dada', equipment: 'Bodyweight' },
       { name: 'Tricep Dips', muscleGroup: 'Trisep', equipment: 'Bodyweight' },
+      { name: 'Support Hold', muscleGroup: 'Trisep', equipment: 'Bodyweight' },
       { name: 'Pec Fly (Machine)', muscleGroup: 'Dada', equipment: 'Machine' },
     ],
   },
@@ -64,6 +66,7 @@ export const PLAN_PRESETS: PlanPreset[] = [
       { name: 'Incline DB press', muscleGroup: 'Dada', equipment: 'Dumbbell' },
       { name: 'Lat Pulldown', muscleGroup: 'Punggung', equipment: 'Kabel' },
       { name: 'Barbell Row', muscleGroup: 'Punggung', equipment: 'Barbell' },
+      { name: 'Ring Row', muscleGroup: 'Punggung', equipment: 'Bodyweight' },
       { name: 'Seated Cable Row', muscleGroup: 'Punggung', equipment: 'Kabel' },
       { name: 'Face Pull', muscleGroup: 'Bahu', equipment: 'Kabel' },
     ],

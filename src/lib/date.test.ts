@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { dateKey, parseKey, addDays, weekStart, mondayOf, formatDMYWIB, formatDMYInput, parseDMY, volumeOf, bodyweightFactorFor, latestBodyweightKg, MONTHS } from './date'
+import { dateKey, parseKey, addDays, weekStart, mondayOf, weeksOfMonth, formatDMYWIB, formatDMYInput, parseDMY, volumeOf, bodyweightFactorFor, latestBodyweightKg, MONTHS } from './date'
 
 describe('dateKey / parseKey round-trip WIB', () => {
   it('round-trip', () => {
@@ -34,6 +34,29 @@ describe('mondayOf', () => {
     expect(mondayOf('2026-09-27')).toBe('2026-09-21')
     expect(mondayOf('2026-09-21')).toBe('2026-09-21')
     expect(mondayOf('2026-09-28')).toBe('2026-09-28')
+  })
+})
+
+describe('weeksOfMonth', () => {
+  it('Des 2026: 5 minggu, minggu 30 Nov ikut Des (6 dari 7 hari)', () => {
+    expect(weeksOfMonth('2026-12-01', '2026-12-31').map((w) => w.start)).toEqual([
+      '2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28',
+    ])
+  })
+  it('Nov 2026: 4 minggu, minggu 30 Nov tidak ikut Nov', () => {
+    expect(weeksOfMonth('2026-11-01', '2026-11-30').map((w) => w.start)).toEqual([
+      '2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23',
+    ])
+  })
+  it('Jan 2027: minggu 28 Des tidak ikut Jan (cuma 3 hari di Jan)', () => {
+    expect(weeksOfMonth('2027-01-01', '2027-01-31').map((w) => w.start)).toEqual([
+      '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25',
+    ])
+  })
+  it('Feb 2027 (28 hari, mulai Senin): 4 minggu penuh', () => {
+    expect(weeksOfMonth('2027-02-01', '2027-02-28').map((w) => w.start)).toEqual([
+      '2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22',
+    ])
   })
 })
 

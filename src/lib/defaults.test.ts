@@ -62,6 +62,37 @@ describe('DEFAULT_EXERCISES', () => {
       category: 'leg',
     })
   })
+  it('Glute Bridge ada untuk seed akun baru', () => {
+    const g = DEFAULT_EXERCISES.find((e) => e.name === 'Glute Bridge')
+    expect(g).toEqual({
+      name: 'Glute Bridge',
+      muscleGroup: 'Kaki',
+      equipment: 'Bodyweight',
+      category: 'leg',
+      extraCategories: ['easy'],
+    })
+  })
+  it('Support Hold ada untuk seed akun baru', () => {
+    const s = DEFAULT_EXERCISES.find((e) => e.name === 'Support Hold')
+    expect(s).toEqual({
+      name: 'Support Hold',
+      muscleGroup: 'Trisep',
+      equipment: 'Bodyweight',
+      category: 'push',
+      extraCategories: ['easy'],
+      type: 'duration',
+    })
+  })
+  it('Ring Row ada untuk seed akun baru', () => {
+    const r = DEFAULT_EXERCISES.find((e) => e.name === 'Ring Row')
+    expect(r).toEqual({
+      name: 'Ring Row',
+      muscleGroup: 'Punggung',
+      equipment: 'Bodyweight',
+      category: 'pull',
+      extraCategories: ['easy'],
+    })
+  })
   it('Core tambahan ada untuk seed akun baru', () => {
     expect(DEFAULT_EXERCISES.find((e) => e.name === 'Cable Crunch')).toEqual({
       name: 'Cable Crunch',

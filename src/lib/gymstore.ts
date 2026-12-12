@@ -83,6 +83,19 @@ export async function createExercise(uid: string, data: Omit<Exercise, 'id'>) {
   return addDoc(userGymRef(uid, 'exercises'), data)
 }
 
+// ID dokumen deterministik dari nama gerakan — dipakai syncPresetExercises
+// supaya dua instance app (Vercel + Pages, atau dua tab) yang sync
+// bersamaan menulis dokumen yang SAMA, bukan duplikat (kasus 7 Des 2026:
+// Front Squat ganda di library karena sync jalan di Vercel dan Pages
+// sebelum snapshot Firestore yang satu sampai ke yang lain).
+export function presetExerciseDocId(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
 // Sinkronisasi gerakan preset ke library (sekali jalan per akun lama):
 // preset baru (mis. Jalan Kaki) tidak masuk akun lama lewat
 // seed (seed hanya akun kosong) maupun templatePlan (bypass bila plan sudah
@@ -112,7 +125,7 @@ export async function syncPresetExercises(uid: string, exercises: Exercise[]): P
   const db = getDb()
   const batch = writeBatch(db)
   for (const m of missing) {
-    batch.set(doc(collection(db, 'users', uid, 'exercises')), m)
+    batch.set(doc(collection(db, 'users', uid, 'exercises'), presetExerciseDocId(m.name)), m)
   }
   await batch.commit()
   return missing.length
