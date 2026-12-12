@@ -40,10 +40,11 @@ const TABLE: MuscleMapEntry[] = [
   { patterns: ['bicep curl', 'biceps curl', 'preacher curl', 'curl'], secondary: [{ group: 'Forearm', factor: 0.3 }] },
   { patterns: ['shrugs', 'shrug'], secondary: [{ group: 'Bahu', factor: 0.3 }] },
   { patterns: ['face pull'], secondary: [{ group: 'Punggung', factor: 0.3 }, { group: 'Bisep', factor: 0.1 }] },
-  { patterns: ['incline dumbbell row', 'incline db row', 'incline row', 'single db row', 'single arm row', 'one arm row', 'db row', 'dumbbell row'], secondary: [{ group: 'Bisep', factor: 0.4 }, { group: 'Forearm', factor: 0.2 }] },
-  { patterns: ['cable row', 'seated row'], secondary: [{ group: 'Bisep', factor: 0.4 }, { group: 'Forearm', factor: 0.1 }] },
-  { patterns: ['barbell row', 'bent over row', 'pendlay row', 't-bar row', 'tbar row'], secondary: [{ group: 'Bisep', factor: 0.4 }, { group: 'Forearm', factor: 0.2 }] },
-  { patterns: ['ring row'], secondary: [{ group: 'Bisep', factor: 0.4 }, { group: 'Forearm', factor: 0.2 }] },
+  { patterns: ['incline dumbbell row', 'incline db row', 'incline row', 'single db row', 'single arm row', 'one arm row', 'db row', 'dumbbell row'], secondary: [{ group: 'Bisep', factor: 0.4 }, { group: 'Forearm', factor: 0.2 }, { group: 'Bahu', factor: 0.2 }] },
+  { patterns: ['cable row', 'seated row'], secondary: [{ group: 'Bisep', factor: 0.4 }, { group: 'Forearm', factor: 0.1 }, { group: 'Bahu', factor: 0.2 }] },
+  { patterns: ['barbell row', 'bent over row', 'pendlay row', 't-bar row', 'tbar row'], secondary: [{ group: 'Bisep', factor: 0.4 }, { group: 'Forearm', factor: 0.2 }, { group: 'Bahu', factor: 0.2 }] },
+  { patterns: ['ring row'], secondary: [{ group: 'Bisep', factor: 0.4 }, { group: 'Forearm', factor: 0.2 }, { group: 'Bahu', factor: 0.2 }] },
+  { patterns: ['farmer'], secondary: [{ group: 'Punggung', factor: 0.3 }] },
 
   // ===== CORE =====
   // Diletakkan sebelum LEG: 'hanging leg raise' mengandung 'leg' tapi bukan
@@ -56,7 +57,10 @@ const TABLE: MuscleMapEntry[] = [
   { patterns: ['hack squat'], secondary: [{ group: 'Punggung', factor: 0.1 }, { group: 'Core', factor: 0.2 }] },
   { patterns: ['sumo deadlift'], secondary: [{ group: 'Punggung', factor: 0.4 }, { group: 'Core', factor: 0.3 }] },
   { patterns: ['romanian deadlift', 'rdl', 'stiff leg deadlift', 'stiff-legged deadlift'], secondary: [{ group: 'Punggung', factor: 0.4 }, { group: 'Core', factor: 0.3 }] },
-  { patterns: ['conventional deadlift', 'deadlift'], secondary: [{ group: 'Punggung', factor: 1.0 }, { group: 'Core', factor: 0.4 }] },
+  // Primer Conventional Deadlift = Punggung (defaults.ts) — secondary TIDAK boleh
+  // Punggung lagi (dulu 1.0 → total 2,0 set Punggung, Kaki 0). Kaki = glutes/hams
+  // prime mover, Forearm = grip (sering limiter), Core = brace isometrik berat.
+  { patterns: ['conventional deadlift', 'deadlift'], secondary: [{ group: 'Kaki', factor: 0.7 }, { group: 'Forearm', factor: 0.3 }, { group: 'Core', factor: 0.4 }] },
   { patterns: ['bss', 'bulgarian split squat', 'split squat'], secondary: [{ group: 'Core', factor: 0.3 }] },
   { patterns: ['hip thrust', 'glute bridge'], secondary: [{ group: 'Core', factor: 0.3 }] },
   { patterns: ['squat'], secondary: [{ group: 'Punggung', factor: 0.3 }, { group: 'Core', factor: 0.4 }] },
