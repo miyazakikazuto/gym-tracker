@@ -59,11 +59,24 @@ describe('cardioWeekTotal / cardioWeekStatus', () => {
     expect(t.dur).toBe(4200)
     expect(t.sessions).toBe(2)
   })
-  it('status kurang/pas/lebih vs 12-25 km', () => {
-    expect(cardioWeekStatus(10)).toEqual({ status: 'kurang', diff: expect.closeTo(2) })
-    expect(cardioWeekStatus(12).status).toBe('pas')
-    expect(cardioWeekStatus(25).status).toBe('pas')
-    expect(cardioWeekStatus(30)).toEqual({ status: 'lebih', diff: 5 })
+  it('status kurang/pas/lebih vs 8-16 km setara lari', () => {
+    expect(cardioWeekStatus(6)).toEqual({ status: 'kurang', diff: expect.closeTo(2) })
+    expect(cardioWeekStatus(8).status).toBe('pas')
+    expect(cardioWeekStatus(16).status).toBe('pas')
+    expect(cardioWeekStatus(21)).toEqual({ status: 'lebih', diff: 5 })
+  })
+  it('equiv: sepeda dihitung 1:3 setara lari, dist tetap mentah', () => {
+    const exs: Exercise[] = [
+      { id: 'bike', name: 'Bike', muscleGroup: 'Cardio', equipment: 'Bodyweight' },
+      { id: 'run', name: 'Easy Running', muscleGroup: 'Cardio', equipment: 'Bodyweight' },
+    ]
+    const sessions = [
+      mkSession('a', '2026-08-25', [set('bike', 29.7, 7080)]),
+      mkSession('b', '2026-08-27', [set('run', 2.8, 1620)]),
+    ]
+    const t = cardioWeekTotal(sessions, exs, WIN)
+    expect(t.dist).toBeCloseTo(32.5)
+    expect(t.equiv).toBeCloseTo(12.7) // 29,7/3 + 2,8
   })
 })
 
@@ -264,6 +277,7 @@ describe('cardioCategoryOf / cardioMonthBreakdown / weeksInMonthWindow', () => {
     expect(cardioCategoryOf('Stationary Bike')).toBe('bike')
     expect(cardioCategoryOf('Bike')).toBe('bike')
     expect(cardioCategoryOf('Lari Pagi')).toBe('running')
+    expect(cardioCategoryOf('Interval Run')).toBe('running')
   })
   it('breakdown September: 6 kategori, treadmill elev 0 tidak campur running', () => {
     const m = monthWindow('2026-09-15') // 2026-09-01 — 2026-09-30
@@ -277,6 +291,7 @@ describe('cardioCategoryOf / cardioMonthBreakdown / weeksInMonthWindow', () => {
     ]
     const { total, byCat } = cardioMonthBreakdown(sessions, exs, m)
     expect(total.dist).toBeCloseTo(25)
+    expect(total.equiv).toBeCloseTo(25 - 7 + 7 / 3) // sepeda 7 km → setara 2,33
     expect(total.sessions).toBe(4)
     const jalan = byCat.find((c) => c.key === 'jalan')!
     const hik = byCat.find((c) => c.key === 'hiking')!
@@ -289,6 +304,7 @@ describe('cardioCategoryOf / cardioMonthBreakdown / weeksInMonthWindow', () => {
     expect(run.elev).toBe(50)
     expect(tm.elev).toBe(0) // tidak terdilusi ke running
     expect(bike.dist).toBeCloseTo(7)
+    expect(bike.equiv).toBeCloseTo(7 / 3)
     expect(bike.elev).toBe(10)
     expect(byCat.find((c) => c.key === 'lain')).toBeUndefined()
   })

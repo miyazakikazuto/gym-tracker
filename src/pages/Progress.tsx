@@ -368,8 +368,8 @@ export default function Progress() {
               const off = mileShift + i
               const win = monSunWeekAgo(today, off)
               const t = cardioWeekTotal(visibleSessions, exercises, win)
-              const st = cardioWeekStatus(t.dist)
-              const pct = Math.min(100, (t.dist / CARDIO_WEEK_MAX_KM) * 100)
+              const st = cardioWeekStatus(t.equiv)
+              const pct = Math.min(100, (t.equiv / CARDIO_WEEK_MAX_KM) * 100)
               const markPct = (CARDIO_WEEK_MIN_KM / CARDIO_WEEK_MAX_KM) * 100
               const statusText =
                 st.status === 'kurang'
@@ -385,7 +385,7 @@ export default function Progress() {
                       {off === 0 && <span className="badge ok" style={{ marginLeft: 6 }}>kini</span>}
                       {off === 1 && <span className="badge" style={{ marginLeft: 6 }}>lalu</span>}
                     </div>
-                    <div className="small muted">{fmtNumber(Math.round(t.dist * 10) / 10)} km · {statusText}</div>
+                    <div className="small muted">{fmtNumber(Math.round(t.equiv * 10) / 10)} km setara lari · {statusText}</div>
                   </div>
                   <div className="row" style={{ alignItems: 'center' }}>
                     <div className="bar-track grow" style={{ position: 'relative' }}>
@@ -393,10 +393,16 @@ export default function Progress() {
                       <div style={{ position: 'absolute', left: `${markPct}%`, top: 0, bottom: 0, width: 2, background: 'var(--warn, #f59e0b)' }} />
                     </div>
                   </div>
-                  <div className="small muted" style={{ marginTop: 2 }}>{fmtHM(t.dur)} · {t.sessions} sesi</div>
+                  <div className="small muted" style={{ marginTop: 2 }}>
+                    {fmtHM(t.dur)} · {t.sessions} sesi
+                    {Math.abs(t.dist - t.equiv) > 0.05 && <> · {fmtNumber(Math.round(t.dist * 10) / 10)} km mentah</>}
+                  </div>
                 </div>
               )
             })}
+          </div>
+          <div className="small muted" style={{ marginTop: 6 }}>
+            Mileage = km setara lari; sepeda dihitung 1:3 (3 km sepeda = 1 km lari).
           </div>
         </div>
         {/* ===== Rincian bulanan cardio — 5 kategori (Plan B) ===== */}
@@ -404,7 +410,7 @@ export default function Progress() {
           const mWindow = monthOpts[cardioMonthSel] ?? monthWindow(today)
           const { total, byCat } = cardioMonthBreakdown(visibleSessions, exercises, mWindow)
           const weeks = weeksInMonthWindow(mWindow, today)
-          const avg = cardioMonthAvgWeekly(total.dist, weeks)
+          const avg = cardioMonthAvgWeekly(total.equiv, weeks)
           const avgStatus = cardioWeekStatus(avg)
           const avgText = avgStatus.status === 'kurang'
             ? `kurang ${fmtNumber(Math.round(avgStatus.diff * 10) / 10)} km`
@@ -424,11 +430,13 @@ export default function Progress() {
               ) : (
                 <>
                   <div className="small muted" style={{ marginBottom: 6 }}>
-                    {fmtNumber(Math.round(total.dist * 10) / 10)} km · {fmtHM(total.dur)} · {total.sessions} sesi
+                    {fmtNumber(Math.round(total.equiv * 10) / 10)} km setara lari
+                    {Math.abs(total.dist - total.equiv) > 0.05 && <> ({fmtNumber(Math.round(total.dist * 10) / 10)} km mentah)</>}
+                    {' '}· {fmtHM(total.dur)} · {total.sessions} sesi
                   </div>
                   <div style={{ display: 'grid', gap: 6, marginBottom: 8 }}>
                     {byCat.filter((c) => c.dist > 0).map((c) => {
-                      const pct = total.dist > 0 ? (c.dist / total.dist) * 100 : 0
+                      const pct = total.equiv > 0 ? (c.equiv / total.equiv) * 100 : 0
                       const pace = c.dur > 0 && c.dist > 0 ? paceStr(c.dur / 60, c.dist) : null
                       return (
                         <div key={c.key} className="row" style={{ alignItems: 'center', gap: 8 }}>
@@ -436,8 +444,10 @@ export default function Progress() {
                           <div className="bar-track grow" style={{ position: 'relative' }}>
                             <div className="bar-fill" style={{ width: `${Math.min(100, pct)}%`, opacity: 0.9 }} />
                           </div>
-                          <div className="small" style={{ width: 92, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                            {fmtNumber(Math.round(c.dist * 10) / 10)} km · {pct.toFixed(0)}%
+                          <div className="small" style={{ width: 104, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                            {Math.abs(c.dist - c.equiv) > 0.05
+                              ? `${fmtNumber(Math.round(c.dist * 10) / 10)}→${fmtNumber(Math.round(c.equiv * 10) / 10)} km`
+                              : `${fmtNumber(Math.round(c.dist * 10) / 10)} km`} · {pct.toFixed(0)}%
                           </div>
                           <div className="small muted" style={{ width: 64, textAlign: 'right', fontSize: 11 }}>
                             {pace ? `${pace}/km` : ''}

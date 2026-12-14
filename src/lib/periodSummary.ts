@@ -27,11 +27,20 @@ export function monSunWeekAgo(today: string, offset: number): PeriodWindow {
 }
 
 // ===== TARGET MINGGUAN CARDIO (fixed — jadikan setting bila kepakai) =====
-export const CARDIO_WEEK_MIN_KM = 12
-export const CARDIO_WEEK_MAX_KM = 25
+// Satuan km setara lari (sepeda ×1/3) — band 8–16 disepakati 15 Des 2026.
+export const CARDIO_WEEK_MIN_KM = 8
+export const CARDIO_WEEK_MAX_KM = 16
+
+// Effort sepeda ≈ 1:3 vs lari — mileage dihitung setara lari supaya target
+// mingguan ngukur beban cardio, bukan jarak mentah (3 km sepeda = 1 km lari).
+export const CARDIO_BIKE_FACTOR = 1 / 3
+export function cardioEquivKm(exName: string, distKm: number): number {
+  return cardioCategoryOf(exName) === 'bike' ? distKm * CARDIO_BIKE_FACTOR : distKm
+}
 
 export interface CardioWeekTotal {
-  dist: number // km
+  dist: number // km mentah
+  equiv: number // km setara lari (sepeda ×1/3)
   dur: number // detik
   sessions: number // sesi unik selesai
 }
@@ -45,6 +54,7 @@ export function cardioWeekTotal(
 ): CardioWeekTotal {
   const ids = new Set<string>()
   let dist = 0
+  let equiv = 0
   let dur = 0
   for (const s of sessions) {
     if (s.endedAt === null) continue
@@ -54,12 +64,13 @@ export function cardioWeekTotal(
       const ex = exercises.find((e) => e.id === set.exerciseId)
       if (!ex || (ex.muscleGroup !== 'Cardio' && ex.category !== 'cardio')) continue
       dist += set.distanceKm ?? 0
+      equiv += cardioEquivKm(ex.name, set.distanceKm ?? 0)
       dur += set.durationSec ?? 0
       counted = true
     }
     if (counted) ids.add(s.id)
   }
-  return { dist, dur, sessions: ids.size }
+  return { dist, equiv, dur, sessions: ids.size }
 }
 
 export type CardioWeekStatus = 'kurang' | 'pas' | 'lebih'
@@ -89,11 +100,11 @@ export function cardioCategoryOf(exName: string): CardioCategory {
   if (n.includes('hiking') || n.includes('hike') || n.includes('trail')) return 'hiking'
   if (n.includes('treadmill')) return 'treadmill'
   if (n.includes('bike') || n.includes('sepeda') || n.includes('gowes')) return 'bike'
-  if (n.includes('running') || (n.includes('lari') && !n.includes('lari kecil'))) return 'running'
+  if (n.includes('run') || (n.includes('lari') && !n.includes('lari kecil'))) return 'running'
   return 'lain'
 }
 
-export interface CardioBreakdown { key: CardioCategory; label: string; dist: number; dur: number; elev: number; sessions: number }
+export interface CardioBreakdown { key: CardioCategory; label: string; dist: number; equiv: number; dur: number; elev: number; sessions: number }
 
 export function cardioMonthBreakdown(
   sessions: Session[],
@@ -102,11 +113,12 @@ export function cardioMonthBreakdown(
 ): { total: CardioWeekTotal; byCat: CardioBreakdown[] } {
   const totalIds = new Set<string>()
   let totalDist = 0
+  let totalEquiv = 0
   let totalDur = 0
-  const byCat = new Map<CardioCategory, { dist: number; dur: number; elev: number; ids: Set<string> }>()
+  const byCat = new Map<CardioCategory, { dist: number; equiv: number; dur: number; elev: number; ids: Set<string> }>()
   const ensure = (k: CardioCategory) => {
     let v = byCat.get(k)
-    if (!v) { v = { dist: 0, dur: 0, elev: 0, ids: new Set<string>() }; byCat.set(k, v) }
+    if (!v) { v = { dist: 0, equiv: 0, dur: 0, elev: 0, ids: new Set<string>() }; byCat.set(k, v) }
     return v
   }
   for (const s of sessions) {
@@ -120,10 +132,12 @@ export function cardioMonthBreakdown(
       const cat = cardioCategoryOf(ex.name)
       const bucket = ensure(cat)
       bucket.dist += set.distanceKm ?? 0
+      bucket.equiv += cardioEquivKm(ex.name, set.distanceKm ?? 0)
       bucket.dur += set.durationSec ?? 0
       bucket.elev += set.elevationM ?? 0
       catSeen.add(cat)
       totalDist += set.distanceKm ?? 0
+      totalEquiv += cardioEquivKm(ex.name, set.distanceKm ?? 0)
       totalDur += set.durationSec ?? 0
       countedTotal = true
     }
@@ -133,9 +147,9 @@ export function cardioMonthBreakdown(
   const ORDER: CardioCategory[] = ['jalan', 'hiking', 'running', 'treadmill', 'bike', 'lain']
   const out: CardioBreakdown[] = ORDER.filter((k) => byCat.has(k)).map((k) => {
     const v = byCat.get(k)!
-    return { key: k, label: CARDIO_CATEGORY_LABEL[k], dist: v.dist, dur: v.dur, elev: v.elev, sessions: v.ids.size }
+    return { key: k, label: CARDIO_CATEGORY_LABEL[k], dist: v.dist, equiv: v.equiv, dur: v.dur, elev: v.elev, sessions: v.ids.size }
   }).sort((a, b) => b.dist - a.dist)
-  return { total: { dist: totalDist, dur: totalDur, sessions: totalIds.size }, byCat: out }
+  return { total: { dist: totalDist, equiv: totalEquiv, dur: totalDur, sessions: totalIds.size }, byCat: out }
 }
 
 // Minggu dalam window bulan: ceil(daysPassed/7) untuk bulan berjalan, else ceil(daysInMonth/7).
