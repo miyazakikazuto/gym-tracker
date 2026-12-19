@@ -4,8 +4,7 @@
 import { addDays, mondayOf, MONTHS, todayKey, volumeOf, latestBodyweightKg, weekStart } from './date'
 import { getExerciseName, fmtNumber } from './helpers'
 import { isRest } from './templates'
-import { computeExcludedTypes, computePosition, getScheme } from './progression'
-import type { UserSettings } from '../types'
+import { autoIntensityOf } from './autoreg'
 import type { Bodyweight, Exercise, Session } from '../types'
 
 export interface PeriodWindow {
@@ -267,9 +266,8 @@ export function formatPeriodForAI(input: {
   window: PeriodWindow
   prev?: PeriodWindow
   kind?: 'mingguan' | 'bulanan'
-  settings?: Partial<UserSettings>
 }): string {
-  const { sessions, exercises, bodyweights, window: w, prev, kind = 'mingguan', settings } = input
+  const { sessions, exercises, bodyweights, window: w, prev, kind = 'mingguan' } = input
   // Volume gerakan bodyweight pakai berat badan terakhir dari log.
   const volOpts = { exercises, bodyweightKg: latestBodyweightKg(bodyweights) }
 
@@ -292,20 +290,13 @@ export function formatPeriodForAI(input: {
   const planText = Array.from(byPlan.entries()).map(([p, n]) => (n > 1 ? `${p} ×${n}` : p)).join(' · ')
   lines.push(`Sesi selesai: ${finished.length} (${planText})`)
   lines.push('Daftar sesi:')
+  // Tanpa label siklus 5/3/1 (19 Des 2026: sudah tidak dipakai) — cukup
+  // nama sesi + intensitas autoregulasi kalau tercatat + penanda extra.
   for (const s of finished) {
-    let label = s.cycleLabel ? `${s.cycleLabel} ` : ''
-    if (!label && !s.isExtra) {
-      const before = sessions.filter(
-        (x) => x.endedAt !== null && !x.isExtra && (x.date < s.date || (x.date === s.date && x.startedAt < s.startedAt)),
-      )
-      try {
-        const ex = settings ? computeExcludedTypes(settings) : new Set<string>()
-        const pos = computePosition(before, ex, settings?.skippedSessions ?? 0)
-        const wave = getScheme(pos.sessionIndex, ex)?.label
-        label = `[C${pos.cycle}-S${String(pos.sessionIndex + 1).padStart(2, '0')}] ${s.planName}${wave ? ` — ${wave}` : ''} `
-      } catch { /* biarkan kosong */ }
-    }
-    lines.push(`- ${s.date} ${label}${s.planName}`)
+    const bits = [s.planName]
+    if (s.intensity) bits.push(autoIntensityOf(s.intensity).label)
+    if (s.isExtra) bits.push('extra')
+    lines.push(`- ${s.date} ${bits.join(' · ')}`)
   }
   lines.push('')
 

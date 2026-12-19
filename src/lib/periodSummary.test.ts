@@ -323,3 +323,35 @@ describe('cardioCategoryOf / cardioMonthBreakdown / weeksInMonthWindow', () => {
     expect(byCat.find((c) => c.key === 'hiking')!.sessions).toBe(1)
   })
 })
+
+describe('daftar sesi rekap tanpa label siklus 5/3/1', () => {
+  const set = { id: 'x', exerciseId: 'squat', setNumber: 1, weightKg: 100, reps: 5 }
+  it('sesi autoregulasi: nama + intensitas + extra, tanpa [C', () => {
+    const out = formatPeriodForAI({
+      sessions: [
+        mkSession('a', '2026-08-25', [set], { planName: 'Upper', intensity: 'light' }),
+        mkSession('b', '2026-08-26', [set], { planName: 'Cardio', intensity: 'medium', isExtra: true }),
+        mkSession('c', '2026-08-27', [set], { planName: 'Full Body' }),
+      ],
+      exercises, bodyweights: [], window: WIN,
+    })
+    expect(out).toContain('- 2026-08-25 Upper · Ringan')
+    expect(out).toContain('- 2026-08-26 Cardio · Sedang · extra')
+    expect(out).toContain('- 2026-08-27 Full Body')
+    expect(out).not.toMatch(/\[C\d/)
+    expect(out).not.toContain('5/3/1')
+  })
+
+  it('cycleLabel lama yang tersimpan juga tidak dicetak', () => {
+    const out = formatPeriodForAI({
+      sessions: [mkSession('a', '2026-08-25', [set], {
+        planName: 'Full Body', intensity: 'heavy',
+        cycleLabel: '[C8-S07] Full Body — 5/3/1', cycle: 8, sessionIndex: 6, scheme: '5/3/1',
+      })],
+      exercises, bodyweights: [], window: WIN,
+    })
+    expect(out).toContain('- 2026-08-25 Full Body · Berat')
+    expect(out).not.toContain('C8-S07')
+    expect(out).not.toContain('5/3/1')
+  })
+})

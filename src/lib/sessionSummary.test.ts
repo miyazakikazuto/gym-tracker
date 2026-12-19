@@ -179,3 +179,17 @@ describe('isCardioExercise', () => {
     expect(isCardioExercise([{ id: 'x', name: 'X', muscleGroup: 'Kaki', equipment: '', category: 'cardio' }], 'x')).toBe(true)
   })
 })
+
+describe('tanpa baris Siklus 5/3/1', () => {
+  it('cycleLabel tersimpan tidak dicetak di copy-for-AI', () => {
+    const s = mkSession({
+      planName: 'Full Body',
+      cycleLabel: '[C8-S07] Full Body — 5/3/1',
+      sets: [{ id: 'a', exerciseId: 'bench', setNumber: 1, weightKg: 60, reps: 5 }],
+    })
+    const out = formatSessionForAI(s, exercises)
+    expect(out).toContain('Full Body')
+    expect(out).not.toContain('Siklus:')
+    expect(out).not.toContain('C8-S07')
+  })
+})

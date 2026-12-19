@@ -52,7 +52,7 @@ export default function Progress() {
   const copyRecap = () => {
     const win = recapOpts[recapSel] ?? (recapKind === 'mingguan' ? weekWindow(today) : monthWindow(today))
     const prev = recapKind === 'mingguan' ? prevWeekWindow(win) : prevMonthWindow(win)
-    const text = formatPeriodForAI({ sessions: visibleSessions, exercises, bodyweights, window: win, prev, kind: recapKind, settings })
+    const text = formatPeriodForAI({ sessions: visibleSessions, exercises, bodyweights, window: win, prev, kind: recapKind })
     navigator.clipboard.writeText(text).then(
       () => showToast('Rekap disalin — tempel ke Claude'),
       () => showToast('Gagal menyalin — coba lagi', 'error'),

@@ -145,18 +145,8 @@ export default function Settings() {
   function exportData() {
     try {
       const outSessions = sel.sessions ? (finishedOnly ? sessions.filter((s) => s.endedAt !== null) : sessions) : []
-      // Enrich sesi dengan stiker retroaktif bila belum ada — biar history JSON selalu punya cycle
-      const enrichedSessions = outSessions.map((s) => s.cycleLabel ? s : {
-        ...s,
-        cycleLabel: (() => {
-          // Hitung posisi historis: sesi selesai sampai sebelum sesi ini
-          const sorted = [...sessions].filter((x) => x.endedAt !== null).sort((a, b) => a.date.localeCompare(b.date) || a.startedAt - b.startedAt)
-          const idx = sorted.findIndex((x) => x.id === s.id)
-          if (idx < 0) return undefined
-          const pos = computePosition(sorted.slice(0, idx), computeExcludedTypes(settings), settings.skippedSessions ?? 0)
-          return getFullLabel(pos.cycle, pos.sessionIndex, computeExcludedTypes(settings))
-        })(),
-      })
+      // Sesi diekspor apa adanya — tidak lagi mengarang cycleLabel retroaktif
+      // (19 Des 2026); field legacy yang sudah tersimpan tetap utuh.
       const payload = {
         app: 'gym-tracker',
         type: 'backup',
@@ -165,12 +155,12 @@ export default function Settings() {
         counts: {
           exercises: sel.exercises ? exercises.length : 0,
           plans: sel.plans ? plans.length : 0,
-          sessions: enrichedSessions.length,
+          sessions: outSessions.length,
           bodyweights: sel.weights ? bodyweights.length : 0,
         },
         exercises: sel.exercises ? exercises : [],
         plans: sel.plans ? plans : [],
-        sessions: enrichedSessions,
+        sessions: outSessions,
         bodyweights: sel.weights ? bodyweights : [],
         settings,
       }
