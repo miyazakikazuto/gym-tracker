@@ -15,6 +15,7 @@ const Progress = lazy(() => import('./pages/Progress'))
 const Weight = lazy(() => import('./pages/Weight'))
 const Library = lazy(() => import('./pages/Library'))
 const Settings = lazy(() => import('./pages/Settings'))
+const ImportCardio = lazy(() => import('./pages/ImportCardio'))
 
 function App() {
   const { user, loading } = useAuth()
@@ -44,6 +45,7 @@ function App() {
             <Route path="/weight" element={<Weight />} />
             <Route path="/library" element={<Library />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/impor" element={<ImportCardio />} />
             <Route path="*" element={<Today />} />
           </Route>
         </Routes>

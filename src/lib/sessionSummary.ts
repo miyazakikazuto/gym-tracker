@@ -103,10 +103,8 @@ export function formatSessionForAI(
     session.endedAt != null ? Math.max(1, Math.round((session.endedAt - session.startedAt) / 60000)) : null
   const cappedMenit = rawMenit != null ? Math.min(rawMenit, 5 * 60) : null
   const lupaTutup = rawMenit != null && rawMenit > 5 * 60
-  const cycleLine = session.cycleLabel ? `Siklus: ${session.cycleLabel}` : null
   lines.push(
     `Latihan ${formatDMYWIB(session.date)} — ${session.planName}${cappedMenit ? ` (${cappedMenit} menit${lupaTutup ? ' — lupa tombol selesai?' : ''})` : ''}`,
-    ...(cycleLine ? [cycleLine] : []),
     '',
   )
 

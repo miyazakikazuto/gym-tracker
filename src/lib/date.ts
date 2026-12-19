@@ -50,6 +50,26 @@ export function mondayOf(key: string): string {
   return addDays(key, -((dow + 6) % 7))
 }
 
+// Minggu Senin–Minggu yang mayoritas harinya jatuh di bulan [start, end].
+// Tiap minggu kalender masuk tepat satu bulan — minggu yang nyebrang batas
+// bulan (mis. 30 Nov–6 Des: 6 dari 7 hari di Des) ikut bulan mayoritasnya,
+// jadi halaman bulanan tidak pernah campur dua bulan.
+export function weeksOfMonth(start: string, end: string): Array<{ start: string; end: string }> {
+  const weeks: Array<{ start: string; end: string }> = []
+  let mon = mondayOf(start)
+  const lastMon = mondayOf(end)
+  while (mon <= lastMon) {
+    let inMonth = 0
+    for (let d = 0; d < 7; d++) {
+      const day = addDays(mon, d)
+      if (day >= start && day <= end) inMonth++
+    }
+    if (inMonth >= 4) weeks.push({ start: mon, end: addDays(mon, 6) })
+    mon = addDays(mon, 7)
+  }
+  return weeks
+}
+
 export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
 
 export function formatDMYWIB(key: string): string {

@@ -1,4 +1,5 @@
 import type { Exercise, Session } from '../types'
+import { isRealSet } from './helpers'
 
 export const SBD_LIFTS = [
   {
@@ -38,7 +39,7 @@ export function sbdBestLifts(sessions: Session[], exercises: Exercise[]): { key:
       // Hanya sesi yang sudah selesai — sesi berjalan bisa overcount PR sementara
       if (s.endedAt == null) continue
       for (const set of s.sets) {
-        if (set.weightKg <= best) continue
+        if (!isRealSet(set) || set.weightKg <= best) continue // 200kg x 0 rep bukan PR
         const ex = exercises.find((e) => e.id === set.exerciseId)
         if (ex && isSbdExercise(ex, lift.key)) {
           best = set.weightKg

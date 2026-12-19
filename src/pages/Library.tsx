@@ -4,6 +4,7 @@ import { useData } from '../context/DataContext'
 import { createExercise, updateExercise, deleteExercise, restoreExercise, updateSession } from '../lib/gymstore'
 import { MUSCLE_GROUPS, EQUIPMENTS, EXERCISE_CATEGORIES, EXERCISE_TYPES, type Exercise, type Session, type WorkoutPlan } from '../types'
 import { categoryOfExercise, categoryKeysOfExercise, findOrphanedExercises, fmtNumber } from '../lib/helpers'
+import { findDuplicateGroups } from '../lib/duplicates'
 import Modal from '../components/Modal'
 
 export default function Library() {
@@ -18,28 +19,8 @@ export default function Library() {
   const [showOrphans, setShowOrphans] = useState(false)
   const [restoringOrphan, setRestoringOrphan] = useState<{ id: string; stats: { totalSets: number; totalVolume: number; lastDate: string; sessionCount: number } } | null>(null)
 
-  // --- Duplicate detection ---
-  function normalizeForDup(name: string): string {
-    return name.toLowerCase().trim()
-      .replace(/^(barbell|dumbbell|cable|machine|bw|bodyweight)\s+/i, '')
-      .replace(/\s*\((barbell|dumbbell|cable|machine)\)$/i, '')
-      .replace(/\bpress\b/g, 'press')
-      .replace(/\bcurls?\b/g, 'curl')
-      .replace(/\brows?\b/g, 'row')
-      .replace(/\bs\b/g, '')
-  }
-
-  function findDuplicates(): Exercise[][] {
-    const groups = new Map<string, Exercise[]>()
-    for (const ex of exercises) {
-      const key = normalizeForDup(ex.name)
-      if (!groups.has(key)) groups.set(key, [])
-      groups.get(key)!.push(ex)
-    }
-    return [...groups.values()]
-      .filter((g) => g.length > 1)
-      .sort((a, b) => b.length - a.length)
-  }
+  // --- Duplicate detection (logika di src/lib/duplicates.ts) ---
+  const dupGroups = findDuplicateGroups(exercises)
 
   async function mergeDuplicates(
     keepId: string,
@@ -70,8 +51,6 @@ export default function Library() {
       await deleteExercise(uid, id)
     }
   }
-
-  const dupGroups = findDuplicates()
 
   const list = exercises.filter(
     (e) =>

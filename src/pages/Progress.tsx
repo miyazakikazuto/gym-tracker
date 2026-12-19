@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useData } from '../context/DataContext'
-import { volumeOf, latestBodyweightKg, todayKey, addDays, mondayOf, MONTHS } from '../lib/date'
-import { fmtNumber, getExerciseName, exerciseIsDuration } from '../lib/helpers'
+import { volumeOf, latestBodyweightKg, todayKey, addDays, mondayOf, weeksOfMonth, MONTHS } from '../lib/date'
+import { fmtNumber, getExerciseName, exerciseIsDuration, showLifterUI, isRealSet } from '../lib/helpers'
 import { isRehabSession } from '../lib/rehab'
 import { SBD_LIFTS, isSbdExercise } from '../lib/sbd'
 import { e1rm, e1rmStr, e1rmKg, E1RM_MAX_REPS } from '../lib/e1rm'
@@ -52,7 +52,7 @@ export default function Progress() {
   const copyRecap = () => {
     const win = recapOpts[recapSel] ?? (recapKind === 'mingguan' ? weekWindow(today) : monthWindow(today))
     const prev = recapKind === 'mingguan' ? prevWeekWindow(win) : prevMonthWindow(win)
-    const text = formatPeriodForAI({ sessions: visibleSessions, exercises, bodyweights, window: win, prev, kind: recapKind, settings })
+    const text = formatPeriodForAI({ sessions: visibleSessions, exercises, bodyweights, window: win, prev, kind: recapKind })
     navigator.clipboard.writeText(text).then(
       () => showToast('Rekap disalin — tempel ke Claude'),
       () => showToast('Gagal menyalin — coba lagi', 'error'),
@@ -64,10 +64,14 @@ export default function Progress() {
   const [inclSecondary, setInclSecondary] = useState(true)
   // Tab kartu Set per Otot: 'avg' = rata-rata 4 minggu vs target, 'week' = set minggu ini
   const [muscleSetsTab, setMuscleSetsTab] = useState<'avg' | 'week'>('avg')
-  const weeks = [3, 2, 1, 0].map((w) => {
-    const k = w + volPage * 4
-    const start = addDays(mondayOf(today), -k * 7)
-    const end = addDays(start, 6)
+  // Halaman volume = satu bulan kalender murni (volPage 0 = bulan berjalan).
+  // Bar tetap mingguan (Senin–Minggu), tapi minggu yang nyebrang batas bulan
+  // ikut bulan tempat mayoritas harinya (weeksOfMonth) — jadi tidak ada lagi
+  // halaman "Nov–Des" yang campur dua bulan.
+  const volMonth = monthOpts[volPage] ?? monthWindow(today)
+  const volMonthLabel = monthOpts[volPage]?.label
+    ?? `${MONTHS[Number(volMonth.start.slice(5, 7)) - 1]} ${volMonth.start.slice(0, 4)}`
+  const weeks = weeksOfMonth(volMonth.start, volMonth.end).map(({ start, end }) => {
     let vol = 0
     for (const s of visibleSessions) {
       if (s.endedAt === null) continue
@@ -83,14 +87,7 @@ export default function Progress() {
   const pageSets = visibleSessions
     .filter((s) => s.endedAt !== null && weeks.some((w) => s.date >= w.start && s.date <= w.end))
     .reduce((acc, s) => acc + s.sets.length, 0)
-  const pageLabel = (() => {
-    const [y1, m1] = weeks[0].start.split('-')
-    const [y2, m2] = weeks[3].end.split('-')
-    const a = MONTHS[Number(m1) - 1]
-    const b = MONTHS[Number(m2) - 1]
-    if (y1 === y2) return m1 === m2 ? `${a} ${y1}` : `${a}–${b} ${y1}`
-    return `${a} ${y1}–${b} ${y2}`
-  })()
+  const pageLabel = volMonthLabel
   const weekLabel = (start: string, end: string) =>
     start.slice(8, 10) + '/' + start.slice(5, 7) + '–' + end.slice(8, 10) + '/' + end.slice(5, 7)
 
@@ -220,6 +217,7 @@ export default function Progress() {
   for (const s of sessions) {
     if (s.endedAt === null) continue
     for (const set of s.sets) {
+      if (!isRealSet(set)) continue // beban x 0 rep bukan PR
       const cur = prMap.get(set.exerciseId) ?? {}
       const durEx = exerciseIsDuration(exercises, set.exerciseId)
       const e1 = e1rm(set.weightKg, set.reps)
@@ -339,7 +337,7 @@ export default function Progress() {
         <div className="row spread" style={{ alignItems: 'center' }}>
           <div className="card-title">Volume per minggu (kg)</div>
           <div className="row" style={{ gap: 6, alignItems: 'center' }}>
-            <button className="btn sm ghost" onClick={() => setVolPage((p) => p + 1)}>‹</button>
+            <button className="btn sm ghost" disabled={volPage >= monthOpts.length - 1} onClick={() => setVolPage((p) => p + 1)}>‹</button>
             <span className="small muted">{pageLabel}</span>
             <button className="btn sm ghost" disabled={volPage === 0} onClick={() => setVolPage((p) => Math.max(0, p - 1))}>›</button>
           </div>
@@ -371,8 +369,8 @@ export default function Progress() {
               const off = mileShift + i
               const win = monSunWeekAgo(today, off)
               const t = cardioWeekTotal(visibleSessions, exercises, win)
-              const st = cardioWeekStatus(t.dist)
-              const pct = Math.min(100, (t.dist / CARDIO_WEEK_MAX_KM) * 100)
+              const st = cardioWeekStatus(t.equiv)
+              const pct = Math.min(100, (t.equiv / CARDIO_WEEK_MAX_KM) * 100)
               const markPct = (CARDIO_WEEK_MIN_KM / CARDIO_WEEK_MAX_KM) * 100
               const statusText =
                 st.status === 'kurang'
@@ -388,7 +386,7 @@ export default function Progress() {
                       {off === 0 && <span className="badge ok" style={{ marginLeft: 6 }}>kini</span>}
                       {off === 1 && <span className="badge" style={{ marginLeft: 6 }}>lalu</span>}
                     </div>
-                    <div className="small muted">{fmtNumber(Math.round(t.dist * 10) / 10)} km · {statusText}</div>
+                    <div className="small muted">{fmtNumber(Math.round(t.equiv * 10) / 10)} km setara lari · {statusText}</div>
                   </div>
                   <div className="row" style={{ alignItems: 'center' }}>
                     <div className="bar-track grow" style={{ position: 'relative' }}>
@@ -396,10 +394,16 @@ export default function Progress() {
                       <div style={{ position: 'absolute', left: `${markPct}%`, top: 0, bottom: 0, width: 2, background: 'var(--warn, #f59e0b)' }} />
                     </div>
                   </div>
-                  <div className="small muted" style={{ marginTop: 2 }}>{fmtHM(t.dur)} · {t.sessions} sesi</div>
+                  <div className="small muted" style={{ marginTop: 2 }}>
+                    {fmtHM(t.dur)} · {t.sessions} sesi
+                    {Math.abs(t.dist - t.equiv) > 0.05 && <> · {fmtNumber(Math.round(t.dist * 10) / 10)} km mentah</>}
+                  </div>
                 </div>
               )
             })}
+          </div>
+          <div className="small muted" style={{ marginTop: 6 }}>
+            Mileage = km setara lari; sepeda dihitung 1:3 (3 km sepeda = 1 km lari).
           </div>
         </div>
         {/* ===== Rincian bulanan cardio — 5 kategori (Plan B) ===== */}
@@ -407,7 +411,7 @@ export default function Progress() {
           const mWindow = monthOpts[cardioMonthSel] ?? monthWindow(today)
           const { total, byCat } = cardioMonthBreakdown(visibleSessions, exercises, mWindow)
           const weeks = weeksInMonthWindow(mWindow, today)
-          const avg = cardioMonthAvgWeekly(total.dist, weeks)
+          const avg = cardioMonthAvgWeekly(total.equiv, weeks)
           const avgStatus = cardioWeekStatus(avg)
           const avgText = avgStatus.status === 'kurang'
             ? `kurang ${fmtNumber(Math.round(avgStatus.diff * 10) / 10)} km`
@@ -427,11 +431,13 @@ export default function Progress() {
               ) : (
                 <>
                   <div className="small muted" style={{ marginBottom: 6 }}>
-                    {fmtNumber(Math.round(total.dist * 10) / 10)} km · {fmtHM(total.dur)} · {total.sessions} sesi
+                    {fmtNumber(Math.round(total.equiv * 10) / 10)} km setara lari
+                    {Math.abs(total.dist - total.equiv) > 0.05 && <> ({fmtNumber(Math.round(total.dist * 10) / 10)} km mentah)</>}
+                    {' '}· {fmtHM(total.dur)} · {total.sessions} sesi
                   </div>
                   <div style={{ display: 'grid', gap: 6, marginBottom: 8 }}>
                     {byCat.filter((c) => c.dist > 0).map((c) => {
-                      const pct = total.dist > 0 ? (c.dist / total.dist) * 100 : 0
+                      const pct = total.equiv > 0 ? (c.equiv / total.equiv) * 100 : 0
                       const pace = c.dur > 0 && c.dist > 0 ? paceStr(c.dur / 60, c.dist) : null
                       return (
                         <div key={c.key} className="row" style={{ alignItems: 'center', gap: 8 }}>
@@ -439,8 +445,10 @@ export default function Progress() {
                           <div className="bar-track grow" style={{ position: 'relative' }}>
                             <div className="bar-fill" style={{ width: `${Math.min(100, pct)}%`, opacity: 0.9 }} />
                           </div>
-                          <div className="small" style={{ width: 92, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                            {fmtNumber(Math.round(c.dist * 10) / 10)} km · {pct.toFixed(0)}%
+                          <div className="small" style={{ width: 104, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                            {Math.abs(c.dist - c.equiv) > 0.05
+                              ? `${fmtNumber(Math.round(c.dist * 10) / 10)}→${fmtNumber(Math.round(c.equiv * 10) / 10)} km`
+                              : `${fmtNumber(Math.round(c.dist * 10) / 10)} km`} · {pct.toFixed(0)}%
                           </div>
                           <div className="small muted" style={{ width: 64, textAlign: 'right', fontSize: 11 }}>
                             {pace ? `${pace}/km` : ''}
@@ -460,6 +468,7 @@ export default function Progress() {
         })()}
       </div>
 
+      {showLifterUI(settings) && (
       <div className="card">
         <div
           className="card-title toggle-head"
@@ -543,6 +552,7 @@ export default function Progress() {
         </>
         )}
       </div>
+      )}
 
       <div className="card">
         <div

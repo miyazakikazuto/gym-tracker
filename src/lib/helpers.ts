@@ -1,4 +1,4 @@
-import type { Exercise, Session, SessionSet } from '../types'
+import type { Exercise, Session, SessionSet, UserSettings } from '../types'
 import { isRestLoose } from './templates'
 import { volumeOf } from './date'
 
@@ -197,4 +197,16 @@ export function fixReversedSessionTimes(sessions: Session[]): Session[] {
       ? { ...s, startedAt: s.endedAt - 90 * 60 * 1000 }
       : s,
   )
+}
+
+/** UI lifter (5/3/1, Training Max, DOTS, SBD) hanya bila autoregulasi mati.
+ * Data/logika tetap utuh — matikan autoregulasi, seksinya kembali. */
+export function showLifterUI(settings: Partial<UserSettings>): boolean {
+  return settings.autoRegMode !== true
+}
+
+/** Set yang benar-benar terjadi: ada rep, durasi, atau jarak.
+ * Beban saja (mis. 200 kg x 0 rep) tidak boleh jadi PR/SBD/set terbaik. */
+export function isRealSet(set: Pick<SessionSet, 'reps' | 'durationSec' | 'distanceKm'>): boolean {
+  return set.reps > 0 || (set.durationSec ?? 0) > 0 || (set.distanceKm ?? 0) > 0
 }

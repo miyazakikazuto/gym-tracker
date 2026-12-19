@@ -1,6 +1,7 @@
 import type { Exercise, Session } from '../types'
 import { addDays, mondayOf, MONTHS } from './date'
 import { secondaryFactorsFor } from './muscles'
+import { isRealSet } from './helpers'
 
 // Target set per otot per minggu — patokan minimum efektif s.d. solid buat
 // lifter awal dengan frekuensi ~1x/otot/minggu (rotasi 3 hari).
@@ -42,6 +43,45 @@ function fmtDay(key: string): string {
  * `inclSecondary` true — sama seperti pembagian volume di Progress.
  * Gerakan di luar MUSCLE_SET_TRACKED (mis. Cardio) tidak dihitung.
  */
+function countSessionSets(
+  totals: Map<string, number>,
+  s: Session,
+  exById: Map<string, Exercise>,
+  inclSecondary: boolean,
+): void {
+  for (const set of s.sets) {
+    if (!isRealSet(set)) continue // set kosong (template tidak dikerjakan) bukan volume
+    const ex = exById.get(set.exerciseId)
+    if (!ex || !MUSCLE_SET_TRACKED.includes(ex.muscleGroup)) continue
+    totals.set(ex.muscleGroup, (totals.get(ex.muscleGroup) ?? 0) + 1)
+    if (inclSecondary) {
+      for (const f of secondaryFactorsFor(ex.name)) {
+        if (!MUSCLE_SET_TRACKED.includes(f.group)) continue
+        totals.set(f.group, (totals.get(f.group) ?? 0) + f.factor)
+      }
+    }
+  }
+}
+
+/**
+ * Set per otot untuk sekumpulan sesi (sesi berjalan dilewati), hitungan
+ * PERSIS kartu Progress: primer 1, sekunder pecahan bila `inclSecondary`.
+ * Selalu 8 otot, termasuk yang 0, urutan MUSCLE_SET_TRACKED.
+ */
+export function setsPerMuscle(
+  sessions: Session[],
+  exercises: Exercise[],
+  inclSecondary: boolean = true,
+): Array<{ muscle: string; sets: number }> {
+  const totals = new Map<string, number>(MUSCLE_SET_TRACKED.map((m) => [m, 0]))
+  const exById = new Map(exercises.map((e) => [e.id, e]))
+  for (const s of sessions) {
+    if (s.endedAt === null) continue
+    countSessionSets(totals, s, exById, inclSecondary)
+  }
+  return MUSCLE_SET_TRACKED.map((m) => ({ muscle: m, sets: totals.get(m) ?? 0 }))
+}
+
 export function avgWeeklySetsPerMuscle(
   sessions: Session[],
   exercises: Exercise[],
@@ -68,19 +108,8 @@ export function avgWeeklySetsPerMuscle(
     const winIdx = windows.findIndex((w) => s.date >= w.start && s.date <= w.end)
     if (winIdx === -1) continue
     const isThisWeek = winIdx === windows.length - 1
-    for (const set of s.sets) {
-      const ex = exById.get(set.exerciseId)
-      if (!ex || !MUSCLE_SET_TRACKED.includes(ex.muscleGroup)) continue
-      totals.set(ex.muscleGroup, (totals.get(ex.muscleGroup) ?? 0) + 1)
-      if (isThisWeek) thisWeekTotals.set(ex.muscleGroup, (thisWeekTotals.get(ex.muscleGroup) ?? 0) + 1)
-      if (inclSecondary) {
-        for (const f of secondaryFactorsFor(ex.name)) {
-          if (!MUSCLE_SET_TRACKED.includes(f.group)) continue
-          totals.set(f.group, (totals.get(f.group) ?? 0) + f.factor)
-          if (isThisWeek) thisWeekTotals.set(f.group, (thisWeekTotals.get(f.group) ?? 0) + f.factor)
-        }
-      }
-    }
+    countSessionSets(totals, s, exById, inclSecondary)
+    if (isThisWeek) countSessionSets(thisWeekTotals, s, exById, inclSecondary)
   }
   const rows: MuscleSetRow[] = MUSCLE_SET_TRACKED.map((m) => ({
     muscle: m,

@@ -34,6 +34,10 @@ describe('secondaryFactorsFor', () => {
     expect(secondaryFactorsFor('tricep pushdown')).toEqual([{ group: 'Forearm', factor: 0.2 }])
     expect(secondaryFactorsFor('leg extension')).toEqual([{ group: 'Core', factor: 0.1 }])
     expect(secondaryFactorsFor('calf raise')).toEqual([{ group: 'Core', factor: 0.1 }])
+    expect(secondaryFactorsFor('ring row')).toEqual([{ group: 'Bisep', factor: 0.4 }, { group: 'Forearm', factor: 0.2 }, { group: 'Bahu', factor: 0.2 }])
+    expect(secondaryFactorsFor('barbell row')).toEqual([{ group: 'Bisep', factor: 0.4 }, { group: 'Forearm', factor: 0.2 }, { group: 'Bahu', factor: 0.2 }])
+    expect(secondaryFactorsFor('conventional deadlift')).toEqual([{ group: 'Kaki', factor: 0.7 }, { group: 'Forearm', factor: 0.3 }, { group: 'Core', factor: 0.4 }])
+    expect(secondaryFactorsFor('farmer hold')).toEqual([{ group: 'Punggung', factor: 0.3 }])
   })
   it('core: plank/crunch/twist/dead bug → [] (primer Core), hanging raise → Kaki 0.2', () => {
     expect(secondaryFactorsFor('plank')).toEqual([])
@@ -49,7 +53,7 @@ describe('secondaryFactorsFor', () => {
   it('deadlift spesifik: sumo vs romanian vs conventional', () => {
     expect(secondaryFactorsFor('sumo deadlift')).toEqual([{ group: 'Punggung', factor: 0.4 }, { group: 'Core', factor: 0.3 }])
     expect(secondaryFactorsFor('romanian deadlift')).toEqual([{ group: 'Punggung', factor: 0.4 }, { group: 'Core', factor: 0.3 }])
-    expect(secondaryFactorsFor('deadlift')).toEqual([{ group: 'Punggung', factor: 1.0 }, { group: 'Core', factor: 0.4 }])
+    expect(secondaryFactorsFor('deadlift')).toEqual([{ group: 'Kaki', factor: 0.7 }, { group: 'Forearm', factor: 0.3 }, { group: 'Core', factor: 0.4 }])
   })
   it('push patterns: dips, fly, overhead press', () => {
     expect(secondaryFactorsFor('dips')).toEqual(expect.arrayContaining([{ group: 'Dada', factor: 0.5 }]))

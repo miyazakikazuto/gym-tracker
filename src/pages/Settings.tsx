@@ -9,7 +9,7 @@ import { rotationOf } from '../lib/rotation'
 import { cycleShiftAt, DEFAULT_SHIFT_ANCHOR, SHIFT_LABELS, SHIFT_COLORS } from '../lib/shift'
 import { presetByKey, dotColorFor } from '../lib/templates'
 import { computePosition, getFullLabel, dynamicCycleLength, computeExcludedTypes } from '../lib/progression'
-import { isCountedSession } from '../lib/helpers'
+import { isCountedSession, showLifterUI } from '../lib/helpers'
 import { suggestTm } from '../lib/tmSuggestion'
 import { E1RM_MAX_REPS } from '../lib/e1rm'
 import { fmtNumber } from '../lib/helpers'
@@ -145,18 +145,8 @@ export default function Settings() {
   function exportData() {
     try {
       const outSessions = sel.sessions ? (finishedOnly ? sessions.filter((s) => s.endedAt !== null) : sessions) : []
-      // Enrich sesi dengan stiker retroaktif bila belum ada — biar history JSON selalu punya cycle
-      const enrichedSessions = outSessions.map((s) => s.cycleLabel ? s : {
-        ...s,
-        cycleLabel: (() => {
-          // Hitung posisi historis: sesi selesai sampai sebelum sesi ini
-          const sorted = [...sessions].filter((x) => x.endedAt !== null).sort((a, b) => a.date.localeCompare(b.date) || a.startedAt - b.startedAt)
-          const idx = sorted.findIndex((x) => x.id === s.id)
-          if (idx < 0) return undefined
-          const pos = computePosition(sorted.slice(0, idx), computeExcludedTypes(settings), settings.skippedSessions ?? 0)
-          return getFullLabel(pos.cycle, pos.sessionIndex, computeExcludedTypes(settings))
-        })(),
-      })
+      // Sesi diekspor apa adanya — tidak lagi mengarang cycleLabel retroaktif
+      // (19 Des 2026); field legacy yang sudah tersimpan tetap utuh.
       const payload = {
         app: 'gym-tracker',
         type: 'backup',
@@ -165,12 +155,12 @@ export default function Settings() {
         counts: {
           exercises: sel.exercises ? exercises.length : 0,
           plans: sel.plans ? plans.length : 0,
-          sessions: enrichedSessions.length,
+          sessions: outSessions.length,
           bodyweights: sel.weights ? bodyweights.length : 0,
         },
         exercises: sel.exercises ? exercises : [],
         plans: sel.plans ? plans : [],
-        sessions: enrichedSessions,
+        sessions: outSessions,
         bodyweights: sel.weights ? bodyweights : [],
         settings,
       }
@@ -374,7 +364,8 @@ export default function Settings() {
         </div>
       </div>
 
-      {/* ===== 5/3/1 Training Max ===== */}
+      {/* ===== 5/3/1 Training Max — sembunyi saat autoregulasi ===== */}
+      {showLifterUI(settings) && (
       <div className="card">
         <div className="card-title">5/3/1 Training Max</div>
         <div className="small muted" style={{ marginBottom: 8 }}>
@@ -456,6 +447,7 @@ export default function Settings() {
         </div>
         <button className="btn sm danger" onClick={() => setConfirmReset(true)}>Reset Cycle</button>
       </div>
+      )}
 
       <div className="card">
         <div className="card-title">Akun</div>
