@@ -19,7 +19,7 @@
   - `main` = GitHub Pages → `https://miyazakikazuto.github.io/gym-tracker/`
   - Alur: `freebuff` uji → `merge --no-edit` → `main`. `vercel deploy --prod` manual. `vercel.json` kosong (tanpa `ignoreCommand`, semua branch preview). `vite.config.ts:9` & `scripts/gen-sw.cjs:11` base adaptif `VERCEL ? '/' : '/gym-tracker/'` — **ubah keduanya bersamaan**.
 - **Firebase:** `src/lib/firebase.ts` config hardcoded publik by design, `projectId: xauusd-jurnal`, path `users/{uid}/gym/**` (shared dengan app XAUUSD — jangan bentrok `firestore.rules:4` `users/{userId}/{document=**}`). Offline persistence `src/lib/db.ts:21` `initializeFirestore(persistentLocalCache(multiTab))` — **jangan balik ke `getFirestore`**.
-- **Token:** `VERCEL_TOKEN=vcp_6mp...jAaiTh0nBFD1` (user bilang `biarin` tidak revoke), CLI `vercel@59.5.0`, `.vercel/project.json` sudah link.
+- **Token:** dihapus dari file ini 19 Des 2026. Nilai lama masih ada di riwayat git — WAJIB revoke di dashboard Vercel (Account Settings → Tokens), itu perbaikan sebenarnya. Jangan pernah tulis token di repo lagi.
 - **Stack & Build:** `HashRouter` (tanpa SPA rewrite), `tsc -b && vite build` + `postbuild node scripts/gen-sw.cjs` (precache 33/33 ~1059KB), `rolldownOptions advancedChunks firebase-firestore`, `chunkSizeWarningLimit:600`, `vitest run` **239 tests (17 file)**, `oxlint` 0 errors, CI `.github/workflows/test.yml` Node 24 (deploy.yml Node 20 drift fixed).
 - **Domain Logic:** `src/lib/progression.ts` (5/3/1 **dinamis Opsi A**: default 16 `L/P/Pl/E×4` / 12 `L/P/Pl×4` jika `excludeEasyDay`, W4 Deload **di dalam** cycle, `Today.tsx:440` threshold `w=cycleLen/4` biar 12→Deload S10-S12 benar), `rotation.ts`, `e1rm.ts` — wajib ada test. `types.ts:53` `Session.cycle/cycleLabel/scheme/isExtra`, `UserSettings.cycleNumber/sessionIndex` legacy mati (tidak dibaca `computePosition`), `skippedSessions` yang dipakai.
 - **Preferensi User:** `freebuff` uji → merge `main --no-edit --no-ff`, `isExtra` Default OFF selalu ( `b6af929` / `0a369e4` ), `fmtNumber` koma, WIB `todayKey/parseKey/addDays/weekStart`, 5/3/1 4 tingkat W1→Deload 4 baris×3 kolom (12) / 4×4 (16) `925d2a6`, siklus dinamis `fa2258d` `w=cycleLen/4`.
@@ -105,7 +105,7 @@ merge main --no-edit → GH Pages → cek HP
 - **Cardio:** 5 kategori `Jalan/Hiking/Running/Treadmill/Lain` `e0e6226`, bulanan byCat `weeksInMonth=ceil(days/7)` + `↑m>0`, all-time dihapus `c8972d9`, quick-log `[km][mnt][dtk]` `381b82b` + tanggal teks `546471f` + prefill cardio fix `ad01437`.
 - **5/3/1:** dinamis 12 (Easy OFF `L/P/Pl×4`) / 16 (ON) `fa2258d` `w=cycleLen/4` Deload S10-12/13-16, UI 4 baris×cols `925d2a6` W1 3×5→W4 Deload, Today grid rehab 4 baris. Extra selalu OFF `0a369e4` (Hapus auto `has`).
 - **TM keep Opsi A (14 Sep):** `squat 55 / bench 37.5 / deadlift 87.5` keep — tidak turun (sudah ringan), reset W1, monitor `stop >5/10`. Kondisi: tangan kiri grip off, lutut patellar iso 60° 3×30s, leg curl tetap.
-- ⚠️ **Token terekspos, WAJIB revoke:** `VERCEL_TOKEN vcp_6mp…` + `GH_TOKEN ghp_e7P…` (full di chat 09 Sep) — revoke & generate baru, push protection aktif.
+- ⚠️ **Token terekspos, WAJIB revoke:** `VERCEL_TOKEN vcp_…` + `GH_TOKEN ghp_…` (full di chat 09 Sep) — revoke & generate baru, push protection aktif.
 
 ### Komit `freebuff` setelah `ba74944` (kronologis, semua pushed → Vercel prod)
 

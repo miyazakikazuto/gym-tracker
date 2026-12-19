@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { categoryOfExercise, categoryKeysOfExercise, exerciseIsDuration, getExerciseName, isCountedSession, normalizeRestSession, bestSetResult, fmtNumber, fmtInput, renumberExerciseSets, moveExerciseSets, toggleFlag, fixReversedSessionTimes } from './helpers'
+import { categoryOfExercise, categoryKeysOfExercise, exerciseIsDuration, getExerciseName, isCountedSession, normalizeRestSession, bestSetResult, fmtNumber, fmtInput, renumberExerciseSets, moveExerciseSets, toggleFlag, fixReversedSessionTimes, isRealSet, showLifterUI } from './helpers'
+import { sbdBestLifts } from './sbd'
 import { parseDecimal } from './parse'
 import type { Exercise, Session, SessionSet } from '../types'
 
@@ -303,5 +304,27 @@ describe('fixReversedSessionTimes (sesi selesai < mulai → mulai = selesai − 
     const r = fixReversedSessionTimes([bad, good])
     expect(r[0].startedAt).toBe(4000 - 90 * 60 * 1000)
     expect(r[1]).toBe(good)
+  })
+})
+
+describe('bersih-bersih 19 Des 2026', () => {
+  it('isRealSet: beban x 0 rep bukan set nyata; rep/durasi/jarak nyata', () => {
+    expect(isRealSet({ reps: 0 })).toBe(false)
+    expect(isRealSet({ reps: 1 })).toBe(true)
+    expect(isRealSet({ reps: 0, durationSec: 30 })).toBe(true)
+    expect(isRealSet({ reps: 0, distanceKm: 3.74 })).toBe(true)
+  })
+  it('SBD: 200kg x 0 rep tidak jadi PR', () => {
+    const ex = [{ id: 'sq', name: 'Squat', muscleGroup: 'Kaki', equipment: 'Barbell' }] as Exercise[]
+    const ses = [mkSession({ sets: [
+      { id: 'a', exerciseId: 'sq', setNumber: 1, weightKg: 200, reps: 0 },
+      { id: 'b', exerciseId: 'sq', setNumber: 2, weightKg: 75, reps: 1 },
+    ] })]
+    expect(sbdBestLifts(ses, ex).find((l) => l.key === 'squat')?.best).toBe(75)
+  })
+  it('UI lifter sembunyi saat autoregulasi, kembali saat mati', () => {
+    expect(showLifterUI({ autoRegMode: true })).toBe(false)
+    expect(showLifterUI({ autoRegMode: false })).toBe(true)
+    expect(showLifterUI({})).toBe(true)
   })
 })

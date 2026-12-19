@@ -95,6 +95,15 @@ export default function Session() {
   const pendingCount = useRef(0)
   // Perubahan yang belum sukses ditulis — dipakai untuk flush saat keluar halaman
   const dirtyRef = useRef<{ sets?: SessionSet[]; note?: string; rpe?: number | null }>({})
+  // Write autosave yang sedang terbang. finish/saveDone menunggu ini dulu,
+  // supaya write lama tidak mendarat setelah write final dan menimpanya (B10).
+  const inFlightRef = useRef<Set<Promise<unknown>>>(new Set())
+  const trackedUpdate = useCallback((sid: string, payload: never) => {
+    const pr = updateSession(uid, sid, payload)
+    inFlightRef.current.add(pr)
+    void pr.catch(() => undefined).finally(() => inFlightRef.current.delete(pr))
+    return pr
+  }, [uid])
   // Lookup best e1RM per gerakan — dibangun sekali per data, bukan scan per render
   const bestE1RmMap = useMemo(() => {
     const map = new Map<string, number>()
@@ -165,7 +174,7 @@ export default function Session() {
       if (setsTimer.current) clearTimeout(setsTimer.current)
       setsTimer.current = setTimeout(async () => {
         try {
-          await updateSession(uid, id, { sets: nextSets })
+          await trackedUpdate(id, { sets: nextSets } as never)
           // Ref baru di-update SETELAH write sukses — kalau gagal, edit tetap dicoba lagi
           lastWrittenRef.current = json
           lastWrittenSetsRef.current = nextSets
@@ -178,7 +187,7 @@ export default function Session() {
         }
       }, 400)
     },
-    [uid, id],
+    [id, trackedUpdate],
   )
 
   const mutateSets = useCallback(
@@ -502,7 +511,7 @@ export default function Session() {
     if (noteTimer.current) clearTimeout(noteTimer.current)
     noteTimer.current = setTimeout(async () => {
       try {
-        await updateSession(uid, sid, { note: trimmed })
+        await trackedUpdate(sid, { note: trimmed } as never)
         if (dirtyRef.current.note === trimmed) delete dirtyRef.current.note
       } catch {
         /* gagal: tetap dirty, ditulis ulang saat keluar halaman */
@@ -521,7 +530,7 @@ export default function Session() {
     if (rpeTimer.current) clearTimeout(rpeTimer.current)
     rpeTimer.current = setTimeout(async () => {
       try {
-        await updateSession(uid, sid, { rpe: value } as never)
+        await trackedUpdate(sid, { rpe: value } as never)
         if (dirtyRef.current.rpe === value) delete dirtyRef.current.rpe
       } catch {
         /* gagal: tetap dirty */
@@ -544,7 +553,13 @@ export default function Session() {
     return ex.muscleGroup === 'Cardio' || ex.category === 'cardio'
   }
 
+  async function drainAutosave() {
+    ;[setsTimer, noteTimer, rpeTimer].forEach((t) => { if (t.current) clearTimeout(t.current) })
+    await Promise.allSettled([...inFlightRef.current])
+  }
+
   async function finish() {
+    await drainAutosave()
     try {
       await updateSession(uid, sid, { note: note.trim(), endedAt: Date.now(), sets: localSets, rpe: localRpe } as never)
     } catch {
@@ -557,6 +572,7 @@ export default function Session() {
   }
 
   async function saveDone() {
+    await drainAutosave()
     try {
       await updateSession(uid, sid, { note: note.trim(), sets: localSets, rpe: localRpe } as never)
     } catch {

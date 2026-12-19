@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useData } from '../context/DataContext'
 import { todayKey, addDays } from '../lib/date'
-import { fmtNumber } from '../lib/helpers'
+import { fmtNumber, showLifterUI } from '../lib/helpers'
 import { parseDecimal } from '../lib/parse'
 import { dotsScore, fmtDots, dotsLevel } from '../lib/dots'
 import { sbdBestLifts } from '../lib/sbd'
@@ -224,7 +224,7 @@ export default function Weight() {
           </div>
         </div>
 
-        {dotsTotal <= 0 ? (
+        {showLifterUI(settings) && (dotsTotal <= 0 ? (
           <>
             <div className="small muted">
               Belum ada data SBD. Catat Squat, Bench Press, dan Deadlift dengan beban & reps untuk melihat DOTS Score.
@@ -259,7 +259,7 @@ export default function Weight() {
               Standar DOTS (Mike Tuchscherer) — skor yang menormalkan total angkatan terhadap berat badan. Level: Pemula &lt;250 · Novis 250+ · Menengah 300+ · Lanjut 350+ · Elit 400+.
             </div>
           </>
-        )}
+        ))}
       </div>
 
       <div className="card">

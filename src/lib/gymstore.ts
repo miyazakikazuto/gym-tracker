@@ -31,7 +31,7 @@ export function bodyweightRef(uid: string) {
   return collection(getDb(), 'users', uid, 'bodyweight')
 }
 
-export function subscribeBodyweights(uid: string, cb: (list: Bodyweight[]) => void) {
+export function subscribeBodyweights(uid: string, cb: (list: Bodyweight[]) => void, onError?: () => void) {
   return onSnapshot(
     bodyweightRef(uid),
     (snap) => {
@@ -39,6 +39,7 @@ export function subscribeBodyweights(uid: string, cb: (list: Bodyweight[]) => vo
     },
     (err) => {
       console.warn('[gymstore] subscribe bodyweight gagal:', err)
+      onError?.()
     },
   )
 }
@@ -64,6 +65,7 @@ export async function fetchExercises(uid: string): Promise<Exercise[]> {
 export function subscribeExercises(
   uid: string,
   cb: (list: Exercise[], meta?: { fromServer: boolean }) => void,
+  onError?: () => void,
 ) {
   return onSnapshot(
     userGymRef(uid, 'exercises'),
@@ -75,6 +77,7 @@ export function subscribeExercises(
     },
     (err) => {
       console.warn('[gymstore] subscribe exercises gagal:', err)
+      onError?.()
     },
   )
 }
@@ -174,7 +177,7 @@ export async function fetchPlans(uid: string): Promise<WorkoutPlan[]> {
   return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<WorkoutPlan, 'id'>) }))
 }
 
-export function subscribePlans(uid: string, cb: (list: WorkoutPlan[]) => void) {
+export function subscribePlans(uid: string, cb: (list: WorkoutPlan[]) => void, onError?: () => void) {
   return onSnapshot(
     userGymRef(uid, 'plans'),
     (snap) => {
@@ -182,6 +185,7 @@ export function subscribePlans(uid: string, cb: (list: WorkoutPlan[]) => void) {
     },
     (err) => {
       console.warn('[gymstore] subscribe plans gagal:', err)
+      onError?.()
     },
   )
 }
@@ -207,7 +211,7 @@ export async function fetchSessions(uid: string): Promise<Session[]> {
   }))
 }
 
-export function subscribeSessions(uid: string, cb: (list: Session[]) => void) {
+export function subscribeSessions(uid: string, cb: (list: Session[]) => void, onError?: () => void) {
   return onSnapshot(
     userGymRef(uid, 'sessions'),
     (snap) => {
@@ -215,6 +219,7 @@ export function subscribeSessions(uid: string, cb: (list: Session[]) => void) {
     },
     (err) => {
       console.warn('[gymstore] subscribe sessions gagal:', err)
+      onError?.()
     },
   )
 }
@@ -342,7 +347,7 @@ export function settingsRef(uid: string) {
   return doc(getDb(), 'users', uid, 'settings', 'prefs')
 }
 
-export function subscribeSettings(uid: string, cb: (s: Partial<UserSettings>) => void) {
+export function subscribeSettings(uid: string, cb: (s: Partial<UserSettings>) => void, onError?: () => void) {
   return onSnapshot(
     settingsRef(uid),
     (snap) => {
@@ -350,6 +355,7 @@ export function subscribeSettings(uid: string, cb: (s: Partial<UserSettings>) =>
     },
     (err) => {
       console.warn('[gymstore] subscribe settings gagal:', err)
+      onError?.()
     },
   )
 }

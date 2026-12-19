@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useData } from '../context/DataContext'
 import { volumeOf, latestBodyweightKg, todayKey, addDays, mondayOf, weeksOfMonth, MONTHS } from '../lib/date'
-import { fmtNumber, getExerciseName, exerciseIsDuration } from '../lib/helpers'
+import { fmtNumber, getExerciseName, exerciseIsDuration, showLifterUI, isRealSet } from '../lib/helpers'
 import { isRehabSession } from '../lib/rehab'
 import { SBD_LIFTS, isSbdExercise } from '../lib/sbd'
 import { e1rm, e1rmStr, e1rmKg, E1RM_MAX_REPS } from '../lib/e1rm'
@@ -217,6 +217,7 @@ export default function Progress() {
   for (const s of sessions) {
     if (s.endedAt === null) continue
     for (const set of s.sets) {
+      if (!isRealSet(set)) continue // beban x 0 rep bukan PR
       const cur = prMap.get(set.exerciseId) ?? {}
       const durEx = exerciseIsDuration(exercises, set.exerciseId)
       const e1 = e1rm(set.weightKg, set.reps)
@@ -467,6 +468,7 @@ export default function Progress() {
         })()}
       </div>
 
+      {showLifterUI(settings) && (
       <div className="card">
         <div
           className="card-title toggle-head"
@@ -550,6 +552,7 @@ export default function Progress() {
         </>
         )}
       </div>
+      )}
 
       <div className="card">
         <div

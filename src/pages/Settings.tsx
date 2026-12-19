@@ -9,7 +9,7 @@ import { rotationOf } from '../lib/rotation'
 import { cycleShiftAt, DEFAULT_SHIFT_ANCHOR, SHIFT_LABELS, SHIFT_COLORS } from '../lib/shift'
 import { presetByKey, dotColorFor } from '../lib/templates'
 import { computePosition, getFullLabel, dynamicCycleLength, computeExcludedTypes } from '../lib/progression'
-import { isCountedSession } from '../lib/helpers'
+import { isCountedSession, showLifterUI } from '../lib/helpers'
 import { suggestTm } from '../lib/tmSuggestion'
 import { E1RM_MAX_REPS } from '../lib/e1rm'
 import { fmtNumber } from '../lib/helpers'
@@ -364,7 +364,8 @@ export default function Settings() {
         </div>
       </div>
 
-      {/* ===== 5/3/1 Training Max ===== */}
+      {/* ===== 5/3/1 Training Max — sembunyi saat autoregulasi ===== */}
+      {showLifterUI(settings) && (
       <div className="card">
         <div className="card-title">5/3/1 Training Max</div>
         <div className="small muted" style={{ marginBottom: 8 }}>
@@ -446,6 +447,7 @@ export default function Settings() {
         </div>
         <button className="btn sm danger" onClick={() => setConfirmReset(true)}>Reset Cycle</button>
       </div>
+      )}
 
       <div className="card">
         <div className="card-title">Akun</div>

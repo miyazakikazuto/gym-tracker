@@ -53,6 +53,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [bodyweights, setBodyweights] = useState<Bodyweight[]>([])
   const [settings, setSettings] = useState<Partial<UserSettings>>({})
   const [ready, setReady] = useState(false)
+  // Koleksi yang gagal dimuat / tak kunjung datang (B5) — banner tampil, migrasi ditahan.
+  const [failedData, setFailedData] = useState<string[]>([])
   const [toast, setToast] = useState<{ msg: string; kind: 'ok' | 'error' } | null>(null)
   const toastTimer = useRef<number | undefined>(undefined)
   // True setelah snapshot exercises datang dari SERVER Firestore (bukan cache).
@@ -76,17 +78,22 @@ export function DataProvider({ children }: { children: ReactNode }) {
     setExercisesFromServer(false)
     // ready = true setelah snapshot PERTAMA dari kelima subscription tiba
     // (bukan timer fix) — UI tidak tampil sebelum data benar-benar terisi.
-    let remaining = 5
-    const markFirst = () => {
-      remaining -= 1
-      if (remaining === 0) setReady(true)
+    const pending = new Set(['gerakan', 'plan', 'sesi', 'berat badan', 'pengaturan'])
+    setFailedData([])
+    const settle = (name: string) => {
+      pending.delete(name)
+      if (pending.size === 0) setReady(true)
     }
-    const wrapFirst = <A extends unknown[]>(cb: (...args: A) => void) => {
+    const markFailed = (name: string) => {
+      setFailedData((f) => (f.includes(name) ? f : [...f, name]))
+      settle(name)
+    }
+    const wrapFirst = <A extends unknown[]>(name: string, cb: (...args: A) => void) => {
       let first = true
       return (...args: A) => {
         if (first) {
           first = false
-          markFirst()
+          settle(name)
         }
         cb(...args)
       }
@@ -94,23 +101,29 @@ export function DataProvider({ children }: { children: ReactNode }) {
     const unsubs = [
       subscribeExercises(
         uid,
-        wrapFirst((list: Exercise[], meta?: { fromServer: boolean }) => {
+        wrapFirst('gerakan', (list: Exercise[], meta?: { fromServer: boolean }) => {
           if (meta?.fromServer && !exercisesFromServerRef.current) {
             exercisesFromServerRef.current = true
             setExercisesFromServer(true)
           }
           setExercises(list)
         }),
+        () => markFailed('gerakan'),
       ),
-      subscribePlans(uid, wrapFirst(setPlans)),
-      subscribeSessions(uid, wrapFirst(setSessions)),
-      subscribeBodyweights(uid, wrapFirst(setBodyweights)),
-      subscribeSettings(uid, wrapFirst(setSettings)),
+      subscribePlans(uid, wrapFirst('plan', setPlans), () => markFailed('plan')),
+      subscribeSessions(uid, wrapFirst('sesi', setSessions), () => markFailed('sesi')),
+      subscribeBodyweights(uid, wrapFirst('berat badan', setBodyweights), () => markFailed('berat badan')),
+      subscribeSettings(uid, wrapFirst('pengaturan', setSettings), () => markFailed('pengaturan')),
     ]
-    // Safety-net: kalau ada subscription yang tak kunjung memanggil balik
-    // (mis. jaringan diblokir total), tetap tandai siap setelah 5 detik.
+    // Safety-net: yang tak kunjung datang ditandai gagal (bukan dianggap siap
+    // diam-diam) — UI tetap bisa dipakai, banner bilang data tidak lengkap,
+    // dan migrasi/seed/auto-close ditahan sampai reload berhasil.
     const t = setTimeout(() => {
-      if (remaining > 0) console.warn('[DataContext] ready safety-net triggered — remaining:', remaining)
+      if (pending.size > 0) {
+        console.warn('[DataContext] data belum lengkap:', [...pending])
+        setFailedData((f) => [...new Set([...f, ...pending])])
+        pending.clear()
+      }
       setReady(true)
     }, 5000)
     return () => {
@@ -121,6 +134,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   // Migrasi sekali jalan: gerakan lama tanpa kategori diberi kategori dari grup otot
   useEffect(() => {
+    if (failedData.length > 0) return // B5: jangan migrasi/seed di atas data tidak lengkap
     if (!uid || exercises.length === 0) return
     const entries = exercises
       .filter((e) => !e.category)
@@ -130,7 +144,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       console.warn('[DataContext] migrasi kategori gagal:', err)
       showToast('Migrasi kategori gagal — coba lagi', 'error')
     })
-  }, [uid, exercises])
+  }, [uid, exercises, failedData])
 
   // Migrasi stiker cycle yang salah tempel (mis. Lower ditempel Upper)
   // + normalisasi planName berstiker ("[C1-S01] Leg Day — 3×5" → "Lower").
@@ -139,6 +153,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   // semua sesi dari tombol Mulai selalu dianggap mismatch di tiap load.
   const cycleMigratingRef = useRef(false)
   useEffect(() => {
+    if (failedData.length > 0) return // B5: jangan migrasi/seed di atas data tidak lengkap
     if (!uid || !ready || sessions.length === 0 || cycleMigratingRef.current) return
     // Nama kanonis: preset yang cocok (longgar) atau hasil kupas stiker.
     // "Push" dari label siklus lama → preset "Arm & Shoulder" lewat presetByLooseName.
@@ -205,7 +220,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         })
       })
     })
-  }, [uid, ready, sessions, settings])
+  }, [uid, ready, sessions, settings, failedData])
 
   // Migrasi sekali jalan: nomor set yang bolong (mis. 2,3,4 karena set #1
   // pernah dihapus sebelum ada perapian) dinomori ulang 1..n per gerakan.
@@ -213,6 +228,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   // data lama membaik sendiri tanpa input ulang.
   const setRenumberRef = useRef(false)
   useEffect(() => {
+    if (failedData.length > 0) return // B5: jangan migrasi/seed di atas data tidak lengkap
     if (!uid || !ready || sessions.length === 0 || setRenumberRef.current) return
     const mismatched: { id: string; sets: SessionSet[] }[] = []
     for (const s of sessions) {
@@ -236,13 +252,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
         setRenumberRef.current = false
       }
     })()
-  }, [uid, ready, sessions])
+  }, [uid, ready, sessions, failedData])
 
   // Migrasi sekali jalan: sesi yang jam selesainya lebih awal dari jam mulai
   // (bug placeholder 12:00 lama, Agt–Okt 2026) — jam mulai diset 90 menit
   // sebelum selesai. Idempoten: sesi yang sudah benar tidak ditulis ulang.
   const timeFixRef = useRef(false)
   useEffect(() => {
+    if (failedData.length > 0) return // B5: jangan migrasi/seed di atas data tidak lengkap
     if (!uid || !ready || sessions.length === 0 || timeFixRef.current) return
     const fixed = fixReversedSessionTimes(sessions)
     const changed: { id: string; startedAt: number }[] = []
@@ -264,7 +281,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         timeFixRef.current = false
       }
     })()
-  }, [uid, ready, sessions])
+  }, [uid, ready, sessions, failedData])
 
   // Migrasi nama plan lama → nama baru (rename split 23 Nov 2026):
   // plan "Leg Day" jadi "Lower", "Push Day" → "Arm & Shoulder", dst.
@@ -272,6 +289,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   // (mis. user sudah bikin "Lower" sendiri) supaya tidak duplikat.
   const planRenameRef = useRef(false)
   useEffect(() => {
+    if (failedData.length > 0) return // B5: jangan migrasi/seed di atas data tidak lengkap
     if (!uid || !ready || plans.length === 0 || planRenameRef.current) return
     const names = new Set(plans.map((p) => p.name))
     const targets = plans.filter((p) => {
@@ -295,7 +313,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         planRenameRef.current = false
       }
     })()
-  }, [uid, ready, plans])
+  }, [uid, ready, plans, failedData])
 
   // Migrasi sekali jalan: gerakan "Isometrik Quad 60°" dihapus (2 Des 2026) —
   // set di history yang memakainya dipindah dulu ke "Iso Leg Extension",
@@ -304,6 +322,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   // Iso Leg Extension tidak ketemu, supaya tidak ada set yatim "[Terhapus ...]".
   const quadMigrateRef = useRef(false)
   useEffect(() => {
+    if (failedData.length > 0) return // B5: jangan migrasi/seed di atas data tidak lengkap
     if (!uid || !ready || !exercisesFromServer || quadMigrateRef.current) return
     const quad = exercises.find((e) => e.name.trim().toLowerCase() === 'isometrik quad 60°')
     if (!quad) return
@@ -330,7 +349,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         quadMigrateRef.current = false
       }
     })()
-  }, [uid, ready, exercisesFromServer, exercises, sessions])
+  }, [uid, ready, exercisesFromServer, exercises, sessions, failedData])
 
   // Sinkronisasi gerakan preset baru ke akun lama (sekali jalan):
   // seed hanya untuk akun kosong + templatePlan di-bypass bila plan sudah ada,
@@ -338,6 +357,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   // masuk library lama. Sync ini cuma TAMBAH yang hilang via 1 batch.
   const syncedRef = useRef(false)
   useEffect(() => {
+    if (failedData.length > 0) return // B5: jangan migrasi/seed di atas data tidak lengkap
     if (!uid || !ready || !exercisesFromServer || syncedRef.current) return
     if (exercises.length === 0 && sessions.length === 0) return // akun baru → seed yang urus
     syncedRef.current = true
@@ -351,7 +371,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         syncedRef.current = false
       }
     })()
-  }, [uid, ready, exercisesFromServer, exercises, sessions.length])
+  }, [uid, ready, exercisesFromServer, exercises, sessions.length, failedData])
 
   // Seed default exercises untuk akun baru (0 exercises, 0 sessions).
   // Idempoten & aman race: hanya jalan setelah data konfirmasi dari SERVER —
@@ -359,6 +379,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   // Batch 49 writes jadi 1 commit — jauh lebih cepat & atomik per batch.
   const seededRef = useRef(false)
   useEffect(() => {
+    if (failedData.length > 0) return // B5: jangan migrasi/seed di atas data tidak lengkap
     if (!uid || !ready || !exercisesFromServer || seededRef.current) return
     if (exercises.length > 0 || sessions.length > 0) return
     seededRef.current = true
@@ -379,14 +400,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
         showToast('Gagal seed gerakan default — coba lagi', 'error')
       }
     })()
-  }, [uid, ready, exercisesFromServer, exercises.length, sessions.length])
+  }, [uid, ready, exercisesFromServer, exercises.length, sessions.length, failedData])
 
   // Migrasi freeOrder Week-13 → Week-1: yang sudah ON tapi tanpa jangkar → set since/offset biar Week-1
   useEffect(() => {
+    if (failedData.length > 0) return // B5: jangan migrasi/seed di atas data tidak lengkap
     if (!uid || !ready || !settings.freeOrder || settings.freeOrderSince) return
     const cnt = sessions.filter((s) => isCountedSession(s)).length
     saveSettings({ freeOrderSince: todayKey(), freeOrderOffset: cnt } as Partial<UserSettings>)
-  }, [uid, ready, settings.freeOrder, settings.freeOrderSince, sessions])
+  }, [uid, ready, settings.freeOrder, settings.freeOrderSince, sessions, failedData])
 
   // Auto-close: sesi berjalan yang ditinggalkan (>48 jam) ditandai selesai.
   // Idempoten & best-effort (sama seperti migrasi kategori): kalau gagal,
@@ -394,6 +416,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   // durasi latihan) supaya data yang sudah dikerjakan tetap terhitung di statistik
   // (DOTS, Progress) — konsisten dengan aturan "hitung sesi selesai saja".
   useEffect(() => {
+    if (failedData.length > 0) return // B5: jangan migrasi/seed di atas data tidak lengkap
     if (!uid || sessions.length === 0) return
     const stale = sessions.filter((s) => s.endedAt === null && Date.now() - s.startedAt > 48 * 60 * 60 * 1000)
     if (stale.length === 0) return
@@ -402,7 +425,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         console.warn('[DataContext] auto-close gagal:', s.id, err)
       })
     }
-  }, [uid, sessions])
+  }, [uid, sessions, failedData])
 
   const saveBodyweight = (date: string, kg: number) => {
     if (!uid) return Promise.resolve()
@@ -437,6 +460,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
         showToast,
       }}
     >
+      {failedData.length > 0 && (
+        <div role="alert" style={{ background: 'rgba(248,113,113,0.15)', color: 'var(--danger, #f87171)', padding: '10px 14px', fontSize: 13, fontWeight: 700, textAlign: 'center' }}>
+          Data tidak lengkap: {failedData.join(', ')} gagal dimuat. Cek koneksi lalu muat ulang — jangan catat dulu kalau angkanya kelihatan kosong.
+        </div>
+      )}
       {children}
       {toast && (
         <div className={`toast ${toast.kind}`} role="alert">
