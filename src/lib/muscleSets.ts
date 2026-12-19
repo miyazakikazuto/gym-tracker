@@ -1,6 +1,7 @@
 import type { Exercise, Session } from '../types'
 import { addDays, mondayOf, MONTHS } from './date'
 import { secondaryFactorsFor } from './muscles'
+import { isRealSet } from './helpers'
 
 // Target set per otot per minggu — patokan minimum efektif s.d. solid buat
 // lifter awal dengan frekuensi ~1x/otot/minggu (rotasi 3 hari).
@@ -49,6 +50,7 @@ function countSessionSets(
   inclSecondary: boolean,
 ): void {
   for (const set of s.sets) {
+    if (!isRealSet(set)) continue // set kosong (template tidak dikerjakan) bukan volume
     const ex = exById.get(set.exerciseId)
     if (!ex || !MUSCLE_SET_TRACKED.includes(ex.muscleGroup)) continue
     totals.set(ex.muscleGroup, (totals.get(ex.muscleGroup) ?? 0) + 1)

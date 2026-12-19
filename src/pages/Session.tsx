@@ -14,6 +14,8 @@ import { getPrescribedWeights, getScheme, getSbdLiftForSession, computeExcludedT
 import { formatSessionForAI, findPrevSessionsByExercise } from '../lib/sessionSummary'
 import { REHAB_ISO_HOLD_SEC, REHAB_PAIN_STOP, rehabWaveAt, rehabPoolKeys } from '../lib/rehab'
 import Modal from '../components/Modal'
+import StuckSessionBanner from '../components/StuckSessionBanner'
+import { cleanEmptySets, stuckSessions } from '../lib/quickStart'
 import DecimalInput from '../components/DecimalInput'
 import type { AutoIntensity, SessionSet } from '../types'
 
@@ -561,7 +563,7 @@ export default function Session() {
   async function finish() {
     await drainAutosave()
     try {
-      await updateSession(uid, sid, { note: note.trim(), endedAt: Date.now(), sets: localSets, rpe: localRpe } as never)
+      await updateSession(uid, sid, { note: note.trim(), endedAt: Date.now(), sets: cleanEmptySets(localSets), rpe: localRpe } as never)
     } catch {
       showToast('Gagal menyelesaikan sesi — cek koneksi internet', 'error')
       return
@@ -574,7 +576,7 @@ export default function Session() {
   async function saveDone() {
     await drainAutosave()
     try {
-      await updateSession(uid, sid, { note: note.trim(), sets: localSets, rpe: localRpe } as never)
+      await updateSession(uid, sid, { note: note.trim(), sets: cleanEmptySets(localSets), rpe: localRpe } as never)
     } catch {
       showToast('Gagal menyimpan — cek koneksi internet', 'error')
       return
@@ -728,6 +730,11 @@ export default function Session() {
         </div>
         <button className="icon-btn" aria-label="Hapus sesi" onClick={() => setConfirmDel(true)}>🗑</button>
       </div>
+
+      <StuckSessionBanner
+        sessions={stuckSessions([session], Date.now())}
+        onClose={() => void finish()}
+      />
 
       <div className="row" style={{ margin: '12px 0' }}>
         <span className={'badge ' + (isActive ? 'warn' : 'ok')}>

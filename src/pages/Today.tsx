@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth, useUid } from '../context/AuthContext'
 import { useData } from '../context/DataContext'
 import { DAY_NAMES, type WorkoutPlan, type PlanItem } from '../types'
-import { todayKey, addDays, dayOfWeek } from '../lib/date'
-import { buildSession, createSession, deleteSession, createExercise } from '../lib/gymstore'
+import { todayKey, addDays, dayOfWeek, MONTHS } from '../lib/date'
+import { buildSession, createSession, deleteSession, createExercise, updateSession, makeSetId } from '../lib/gymstore'
 import { shortLabelFor, isRestLoose, presetByKey, presetByName, presetByLooseName, stripSticker, dotColorFor, PLAN_PRESETS, baseCategoryForPresetKey, typeForPresetExercise, type PlanPreset } from '../lib/templates'
 import { exerciseIsDuration } from '../lib/helpers'
 import {
@@ -18,7 +18,9 @@ import { shiftForDate, SHIFT_LABELS, SHIFT_COLORS } from '../lib/shift'
 import { computePosition, getFullLabel, getScheme, getPrescribedWeights, getSbdLiftForSession, suggestKey531, get531Sequence, computeExcludedTypes, dynamicCycleLength } from '../lib/progression'
 import { rehabPosition, rehabKeyAt, rehabFullLabel, rehabWaveAt, rehabRound, rehabCellStatus, REHAB_WAVES } from '../lib/rehab'
 import { AUTO_INTENSITIES, autoIntensityOf } from '../lib/autoreg'
-import type { AutoIntensity } from '../types'
+import type { AutoIntensity, Session, SessionSet } from '../types'
+import { buildTemplateSets, cleanEmptySets, lastSameTypeSession, stuckSessions } from '../lib/quickStart'
+import StuckSessionBanner from '../components/StuckSessionBanner'
 import { FREE_WEEK_KEYS, weekProgressFreeOrder, freeNextKey } from '../lib/rotation'
 import Modal from '../components/Modal'
 
@@ -251,7 +253,7 @@ export default function Today() {
     return { id: '', name: preset.name, dayOfWeek: -1, items }
   }
 
-  async function createAndOpen(plan: WorkoutPlan | undefined | null, name?: string, isExtra?: boolean, autoIntensity?: AutoIntensity) {
+  async function createAndOpen(plan: WorkoutPlan | undefined | null, name?: string, isExtra?: boolean, autoIntensity?: AutoIntensity, templateSets?: SessionSet[]) {
     if (creating) return
     setCreating(true)
     // Rest Day bukan workout: paksa payload kanonis (langsung selesai, tanpa
@@ -328,6 +330,8 @@ export default function Today() {
         if (chosenName) payload.planName = chosenName
       }
     }
+    // "Seperti terakhir": gerakan + set dari sesi lalu, rep kosong (quickStart.ts)
+    if (templateSets) payload.sets = templateSets
     try {
       const ref = await createSession(uid, payload)
       navigate(`/session/${ref.id}`)
@@ -401,6 +405,28 @@ export default function Today() {
     }
   }
 
+  // ===== Input cepat: seperti sesi terakhir + sesi nyangkut (quickStart.ts) =====
+  const shortDate = (key: string) => `${Number(key.slice(8, 10))} ${MONTHS[Number(key.slice(5, 7)) - 1]}`
+  const likeLastLabel = (name: string, src: Session) =>
+    `Seperti ${name} terakhir (${shortDate(src.date)})${autoReg ? ` · ${autoIntensityOf(intensity).label}` : ''}`
+  function startLikeLast(key: string, name: string) {
+    const src = lastSameTypeSession(sessions, exercises, key)
+    if (!src || creating) return
+    const sets = buildTemplateSets(src, sessions, exercises, autoReg ? intensity : undefined, makeSetId)
+    void createAndOpen(null, name, false, autoReg ? intensity : undefined, sets)
+  }
+  const effectiveLast = !activeSession && !rehabMode
+    ? lastSameTypeSession(sessions, exercises, effectiveKey)
+    : undefined
+  async function closeStuck(s: Session) {
+    try {
+      await updateSession(uid, s.id, { endedAt: Date.now(), sets: cleanEmptySets(s.sets) } as never)
+      showToast(`${s.planName} ditutup — set kosong dibuang`)
+    } catch {
+      showToast('Gagal menutup sesi — cek koneksi internet', 'error')
+    }
+  }
+
   return (
     <div className="page">
       <div className="row spread">
@@ -414,6 +440,12 @@ export default function Today() {
           )}
         </div>
       </div>
+
+      <StuckSessionBanner
+        sessions={stuckSessions(sessions, Date.now())}
+        onClose={closeStuck}
+        onOpen={(s) => navigate(`/session/${s.id}`)}
+      />
 
       <>
         <div className="card shift-card">
@@ -541,6 +573,16 @@ export default function Today() {
                       <button className="btn ghost" onClick={() => void markRestToday()}>Istirahat</button>
                       <button className="btn ghost" onClick={() => void handleSkip()}>Skip</button>
                     </div>
+                    {effectiveLast && (
+                      <button
+                        className="btn ghost wide"
+                        style={{ marginTop: 6 }}
+                        disabled={creating}
+                        onClick={() => startLikeLast(effectiveKey, effectivePreset?.name ?? effectiveKey)}
+                      >
+                        {likeLastLabel(effectivePreset?.name ?? effectiveKey, effectiveLast)} — gerakan keisi, rep kosong
+                      </button>
+                    )}
                     {(settings.skippedSessions ?? 0) > 0 && (
                       <button className="btn sm ghost wide" onClick={() => void handleUndoSkip()} style={{ marginTop: 6 }}>
                         ↩ Kembalikan skip terakhir ({settings.skippedSessions} di-skip)
@@ -731,19 +773,33 @@ export default function Today() {
           {pickOptions.length === 0 ? (
             <div className="small muted">Tidak ada plan yang bisa dipilih.</div>
           ) : (
-            pickOptions.map((o) => (
-              <button
-                key={o.key}
-                className={'opt' + (o.suggested ? ' suggested' : '')}
-                onClick={async () => {
-                  setShowPick(false)
-                  void createAndOpen(null, o.name, false)
-                }}
-              >
-                {o.name}{o.suggested && <span className="tag" style={{ marginLeft: 6 }}>saran</span>}
-                <span className="sub">{o.sub}</span>
-              </button>
-            ))
+            pickOptions.map((o) => {
+              const src = rehabMode ? undefined : lastSameTypeSession(sessions, exercises, o.key)
+              return (
+                <div key={o.key}>
+                  <button
+                    className={'opt' + (o.suggested ? ' suggested' : '')}
+                    onClick={async () => {
+                      setShowPick(false)
+                      void createAndOpen(null, o.name, false, autoReg ? intensity : undefined)
+                    }}
+                  >
+                    {o.name}{o.suggested && <span className="tag" style={{ marginLeft: 6 }}>saran</span>}
+                    <span className="sub">{o.sub}</span>
+                  </button>
+                  {src && (
+                    <button
+                      className="btn sm ghost wide"
+                      style={{ margin: '-2px 0 8px' }}
+                      disabled={creating}
+                      onClick={() => { setShowPick(false); startLikeLast(o.key, o.name) }}
+                    >
+                      {likeLastLabel(o.name, src)} — gerakan keisi, rep kosong
+                    </button>
+                  )}
+                </div>
+              )
+            })
           )}
         </Modal>
       )}
