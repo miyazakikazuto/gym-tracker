@@ -54,15 +54,48 @@ describe('buildTemplateSets', () => {
     const out = buildTemplateSets(upper18, [upperOld, upper18], EX, 'light', () => `t${++i}`)
     expect(out.map((s) => s.exerciseId)).toEqual(['pullup', 'pullup', 'pullup', 'row', 'row', 'plank'])
     expect(out.every((s) => s.reps === 0)).toBe(true)
-    // Row: terbaik nyata 12 kg (99 x 0 rep diabaikan) x 80% = 9,5 untuk semua set
-    expect(out.filter((s) => s.exerciseId === 'row').map((s) => s.weightKg)).toEqual([9.5, 9.5])
+    // Row: terbaik nyata 12 kg (99 x 0 rep diabaikan) x 80% = tambatan 9,5;
+    // pola sesi lalu 8/10 dijaga: 8/10 x 9,5 = 7,6 -> 7,5, set terberat 9,5
+    expect(out.filter((s) => s.exerciseId === 'row').map((s) => s.weightKg)).toEqual([7.5, 9.5])
     expect(out.filter((s) => s.exerciseId === 'pullup').every((s) => s.weightKg === 0)).toBe(true)
     expect(out.find((s) => s.exerciseId === 'plank')).toMatchObject({ weightKg: 0, durationSec: 0 })
   })
 
-  it('tanpa intensitas beban = set terbaik apa adanya', () => {
+  it('tanpa intensitas beban sesi lalu disalin apa adanya', () => {
     const out = buildTemplateSets(upper18, [upperOld, upper18], EX, undefined, () => 't')
-    expect(out.find((s) => s.exerciseId === 'row')?.weightKg).toBe(12)
+    expect(out.filter((s) => s.exerciseId === 'row').map((s) => s.weightKg)).toEqual([8, 10])
+  })
+
+  it('ramp dipertahankan, ditambatkan ke autoregulasi', () => {
+    const exs: Exercise[] = [...EX, { id: 'legpress', name: 'Leg Press', muscleGroup: 'Kaki', equipment: 'Machine', category: 'leg' }]
+    const last = (weights: number[]) => sess({
+      id: 'last', date: '2026-12-19', planName: 'Lower',
+      sets: weights.map((w, i) => set('legpress', i + 1, { weightKg: w, reps: 6 })),
+    })
+    const kg = (src: Session, all: Session[], intensity: 'light' | 'medium' | 'heavy') =>
+      buildTemplateSets(src, all, exs, intensity, () => 't').map((s) => s.weightKg)
+
+    // 70/80/90, terbaik 90: Sedang tambatan 81 -> 63/72/81; Ringan 72 -> 56/64/72
+    const ramp = last([70, 80, 90])
+    expect(kg(ramp, [ramp], 'medium')).toEqual([63, 72, 81])
+    expect(kg(ramp, [ramp], 'light')).toEqual([56, 64, 72])
+    // Set tunggal = tambatan; rata tetap rata
+    expect(kg(last([90]), [ramp], 'medium')).toEqual([81])
+    expect(kg(last([80, 80, 80]), [ramp], 'medium')).toEqual([81, 81, 81])
+    // Terbaik sepanjang riwayat di atas terberat sesi lalu: Berat boleh lewat
+    const pr = sess({ id: 'pr', date: '2026-12-01', planName: 'Lower', sets: [set('legpress', 1, { weightKg: 100, reps: 3 })] })
+    expect(kg(ramp, [pr, ramp], 'heavy')).toEqual([78, 89, 100])
+  })
+
+  it('bodyweight berbeban tambahan dan top 0 tetap tanpa beban', () => {
+    const src = sess({
+      id: 'bw', sets: [
+        set('pullup', 1, { weightKg: 5, reps: 4 }), set('pullup', 2, { weightKg: 5, reps: 3 }),
+        set('row', 1, { reps: 10 }), set('row', 2, { reps: 8 }),
+      ],
+    })
+    const out = buildTemplateSets(src, [upperOld, src], EX, 'heavy', () => 't')
+    expect(out.every((s) => s.weightKg === 0)).toBe(true)
   })
 })
 
