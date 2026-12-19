@@ -98,7 +98,8 @@ export function planForKey(plans: WorkoutPlan[], key: string): WorkoutPlan | und
 
 // Mode bebas Week-3: Upper/Arm & Shoulder/Lower bebas urut, 3/3 baru lanjut, duplicate=1.
 // Full Body (key 'easy', bukan hari rutin) juga dihitung: satu sesi Full Body
-// mencakup Upper + Lower sekaligus — Arm & Shoulder TIDAK tercakup.
+// melatih semua, jadi memenuhi ketiga centang Upper + Lower + Arm & Shoulder
+// sekaligus (keputusan Zayy 19 Des 2026). Tetap manual, tidak masuk rotasi.
 export const FREE_WEEK_KEYS = ['pull', 'push', 'leg'] as const
 
 export function freeNextKey(doneKeys: Set<string>): string | null {
@@ -127,11 +128,9 @@ export function weekProgressFreeOrder(
   for (const s of weekSessions) {
     const k = (presetByLooseName(s.planName) ?? presetByName(s.planName))?.key
     if (k === 'easy') {
-      // Full Body = Upper + Lower sekaligus (dada+back & kaki kena semua
-      // dalam satu sesi). Arm & Shoulder TIDAK tercakup — tetap harus
-      // dilatih sendiri kalau mau week 3/3.
-      doneKeys.add('pull')
-      doneKeys.add('leg')
+      // Full Body melatih semua dalam satu sesi → ketiga centang week
+      // (Upper + Lower + Arm & Shoulder) terpenuhi, week 3/3 lengkap.
+      for (const fk of FREE_WEEK_KEYS) doneKeys.add(fk)
     } else if (k && (FREE_WEEK_KEYS as readonly string[]).includes(k)) {
       doneKeys.add(k)
     }

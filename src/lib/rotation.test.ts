@@ -223,11 +223,11 @@ describe('weekProgressFreeOrder (kalender Senin–Minggu)', () => {
     expect(r.doneKeys).toEqual(new Set(['pull', 'push']))
   })
 
-  it("Full Body saja → 2/3 (Upper + Lower selesai, sisa Arm & Shoulder)", () => {
+  it("Full Body saja → 3/3 komplet (melatih semua: Upper + Lower + Arm)", () => {
     const r = prog([['Full Body', '2026-09-22']])
-    expect(r).toMatchObject({ cycle: 1, progress: '2/3', isWeekComplete: false })
-    expect(r.doneKeys).toEqual(new Set(['pull', 'leg']))
-    expect(freeNextKey(r.doneKeys)).toBe('push')
+    expect(r).toMatchObject({ cycle: 1, progress: '3/3', isWeekComplete: true })
+    expect(r.doneKeys).toEqual(new Set(['pull', 'push', 'leg']))
+    expect(freeNextKey(r.doneKeys)).toBeNull()
   })
 
   it("Full Body + Arm & Shoulder → 3/3 komplet", () => {
@@ -236,16 +236,16 @@ describe('weekProgressFreeOrder (kalender Senin–Minggu)', () => {
     expect(r.doneKeys).toEqual(new Set(['pull', 'push', 'leg']))
   })
 
-  it('Full Body + Upper tidak ganda: tetap 2/3', () => {
+  it('Full Body + Upper tidak ganda: tetap 3/3', () => {
     const r = prog([['Full Body', '2026-09-22'], ['Pull Day', '2026-09-23']])
-    expect(r).toMatchObject({ cycle: 1, progress: '2/3', isWeekComplete: false })
-    expect(r.doneKeys).toEqual(new Set(['pull', 'leg']))
+    expect(r).toMatchObject({ cycle: 1, progress: '3/3', isWeekComplete: true })
+    expect(r.doneKeys).toEqual(new Set(['pull', 'push', 'leg']))
   })
 
   it("nama lama 'Easy Day' sama seperti Full Body", () => {
     const r = prog([['Easy Day', '2026-09-22']])
-    expect(r).toMatchObject({ progress: '2/3' })
-    expect(r.doneKeys).toEqual(new Set(['pull', 'leg']))
+    expect(r).toMatchObject({ progress: '3/3', isWeekComplete: true })
+    expect(r.doneKeys).toEqual(new Set(['pull', 'push', 'leg']))
   })
 
   it('batas Minggu: sesi Minggu 27 kehitung, Senin 28 masuk week baru', () => {
